@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3 uid="uid://dlfyd1ncsg4jq"]
+
+[ext_resource type="Script" path="res://scripts/music_manager.gd" id="2_60i4y"]
+[ext_resource type="AudioStream" uid="uid://23vfbeq7bvq3" path="res://assets/music/soundtrack_2_unfinished.mp3" id="2_ph8f5"]
+[ext_resource type="AudioStream" uid="uid://bn62idhhu3lcl" path="res://assets/music/soundtrack_3.mp3" id="3_l33i2"]
+[ext_resource type="AudioStream" uid="uid://lxy74f7wdyxl" path="res://assets/music/soundtrack_3_var.mp3" id="4_kbrx7"]
+
+[node name="music_manager" type="AudioStreamPlayer"]
+volume_db = -15.0
+bus = &"Music"
+script = ExtResource("2_60i4y")
+tracks = {
+"main_menu": ExtResource("2_ph8f5"),
+"soundtrack_3": ExtResource("3_l33i2"),
+"soundtrack_3_var": ExtResource("4_kbrx7")
+}

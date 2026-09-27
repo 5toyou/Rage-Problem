@@ -1,0 +1,126 @@
+[gd_scene load_steps=2 format=3 uid="uid://uoj4112ov4id"]
+
+[ext_resource type="Script" path="res://scripts/settings_menu.gd" id="1_gilww"]
+
+[node name="Settings_menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gilww")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 2
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.152941, 0.160784, 0.301961, 1)
+
+[node name="TabContainer" type="TabContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+current_tab = 1
+
+[node name="Audio" type="MarginContainer" parent="TabContainer"]
+visible = false
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TabContainer/Audio"]
+layout_mode = 2
+
+[node name="Label_volume" type="Label" parent="TabContainer/Audio/VBoxContainer"]
+clip_contents = true
+layout_mode = 2
+text = "Volume"
+
+[node name="Label_master_volume" type="Label" parent="TabContainer/Audio/VBoxContainer"]
+clip_contents = true
+layout_mode = 2
+text = "Master volume"
+
+[node name="Master_slider" type="HSlider" parent="TabContainer/Audio/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.001
+max_value = 1.0
+step = 0.05
+value = 0.001
+
+[node name="Label_music_volume" type="Label" parent="TabContainer/Audio/VBoxContainer"]
+layout_mode = 2
+text = "Music volume"
+
+[node name="Music_slider" type="HSlider" parent="TabContainer/Audio/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.001
+max_value = 1.0
+step = 0.05
+value = 0.001
+
+[node name="Label_SFX_volume" type="Label" parent="TabContainer/Audio/VBoxContainer"]
+clip_contents = true
+layout_mode = 2
+text = "Sound effect volume"
+
+[node name="SFX_slider" type="HSlider" parent="TabContainer/Audio/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.001
+max_value = 1.0
+step = 0.05
+value = 0.001
+
+[node name="Graphics" type="Control" parent="TabContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TabContainer/Graphics"]
+layout_mode = 2
+offset_right = 640.0
+offset_bottom = 329.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RichTextLabel3" type="RichTextLabel" parent="TabContainer/Graphics/VBoxContainer"]
+layout_mode = 2
+text = "Window"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Label_window_resolution" type="Label" parent="TabContainer/Graphics/VBoxContainer"]
+layout_mode = 2
+text = "Window resolution"
+
+[node name="ResolutionButton" type="OptionButton" parent="TabContainer/Graphics/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label_window_mode" type="Label" parent="TabContainer/Graphics/VBoxContainer"]
+layout_mode = 2
+text = "Window mode"
+
+[node name="WindowModeButton" type="OptionButton" parent="TabContainer/Graphics/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Controls" type="Control" parent="TabContainer"]
+visible = false
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TabContainer/Controls"]
+layout_mode = 2
+offset_right = 162.0
+offset_bottom = 23.0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="TabContainer/Controls/VBoxContainer"]
+layout_mode = 2
+text = "some txt for controls"
+fit_content = true
+autowrap_mode = 0

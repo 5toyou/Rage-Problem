@@ -1,0 +1,79 @@
+[gd_scene load_steps=3 format=3 uid="uid://cfs5e3l65wuea"]
+
+[ext_resource type="Script" path="res://Pause_menu.gd" id="1_nhscu"]
+[ext_resource type="PackedScene" uid="uid://uoj4112ov4id" path="res://scenes/settings_menu.tscn" id="2_w6p70"]
+
+[node name="Pause_menu" type="CanvasLayer"]
+script = ExtResource("1_nhscu")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.243137)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Resume" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+text = "Resume"
+
+[node name="Settings" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+text = "Settings"
+
+[node name="Main_menu" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+text = "Main menu"
+
+[node name="Quit" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+text = "Quit"
+
+[node name="check_popup" type="VBoxContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -52.5
+offset_top = -29.0
+offset_right = 52.5
+offset_bottom = 29.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="check_popup"]
+layout_mode = 2
+text = "Are you sure?"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Quit_check" type="HBoxContainer" parent="check_popup"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Yes" type="Button" parent="check_popup/Quit_check"]
+layout_mode = 2
+text = "Yes"
+
+[node name="No" type="Button" parent="check_popup/Quit_check"]
+layout_mode = 2
+text = "No"
+
+[node name="Settings_menu" parent="." instance=ExtResource("2_w6p70")]
+visible = false

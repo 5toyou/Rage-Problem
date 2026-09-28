@@ -6,7 +6,6 @@
 [ext_resource type="AudioStream" uid="uid://lxy74f7wdyxl" path="res://assets/music/soundtrack_3_var.mp3" id="4_kbrx7"]
 
 [node name="music_manager" type="AudioStreamPlayer"]
-volume_db = -15.0
 bus = &"Music"
 script = ExtResource("2_60i4y")
 tracks = {

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://e3fod4mh47c6"
-path="res://.godot/imported/spike.png-a5538a9d89bc7e266f771b54f0b09206.ctex"
+uid="uid://bshhj4ukiqf26"
+path="res://.godot/imported/tilemap_1.png-d07e10a04d478b19d979475140e11024.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/spike.png"
-dest_files=["res://.godot/imported/spike.png-a5538a9d89bc7e266f771b54f0b09206.ctex"]
+source_file="res://assets/textures/tilemap/tilemap_1.png"
+dest_files=["res://.godot/imported/tilemap_1.png-d07e10a04d478b19d979475140e11024.ctex"]
 
 [params]
 

@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://doiuxjvardfc5"]
 
-[ext_resource type="Texture2D" uid="uid://c2e3jcaltp65s" path="res://assets/sprites/door_sliding.png" id="1_im5lo"]
 [ext_resource type="Script" path="res://scripts/door_sliding.gd" id="1_inqvq"]
+[ext_resource type="Texture2D" uid="uid://c2e3jcaltp65s" path="res://assets/textures/door_sliding.png" id="2_5vqm6"]
 [ext_resource type="AudioStream" uid="uid://ddtlllpub7u1b" path="res://assets/sounds/door_open.mp3" id="3_i2lvd"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sy7pr"]
@@ -13,7 +13,7 @@ script = ExtResource("1_inqvq")
 open_speed = 1.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("1_im5lo")
+texture = ExtResource("2_5vqm6")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_sy7pr")

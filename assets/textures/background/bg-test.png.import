@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxsq4ipp3ovn0"
-path="res://.godot/imported/door_enter.png-fb0ab7e4ca2d6c60ff7d2d2ef5d949ad.ctex"
+uid="uid://c6132ye5o8lpw"
+path="res://.godot/imported/bg-test.png-cc426e20045d6c46eb7defa7334a6544.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/door_enter.png"
-dest_files=["res://.godot/imported/door_enter.png-fb0ab7e4ca2d6c60ff7d2d2ef5d949ad.ctex"]
+source_file="res://assets/textures/background/bg-test.png"
+dest_files=["res://.godot/imported/bg-test.png-cc426e20045d6c46eb7defa7334a6544.ctex"]
 
 [params]
 

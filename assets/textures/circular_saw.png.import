@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2e3jcaltp65s"
-path="res://.godot/imported/door_sliding.png-0224fe8a0be8c3eb0dd237479f494c79.ctex"
+uid="uid://bcxvmtlmcp1or"
+path="res://.godot/imported/circular_saw.png-ce0b6a58d904447f1e18a50c23e2d16a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/door_sliding.png"
-dest_files=["res://.godot/imported/door_sliding.png-0224fe8a0be8c3eb0dd237479f494c79.ctex"]
+source_file="res://assets/textures/circular_saw.png"
+dest_files=["res://.godot/imported/circular_saw.png-ce0b6a58d904447f1e18a50c23e2d16a.ctex"]
 
 [params]
 

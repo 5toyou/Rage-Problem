@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfkfw3ixrxah1"
-path="res://.godot/imported/hero_tileset.png-121d39266471a7d64c1b25c1f34061b2.ctex"
+uid="uid://6uyso8oenllr"
+path="res://.godot/imported/chainsaw_animations.png-4638ed2af77d7b821c79bda089212054.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hero/hero_tileset.png"
-dest_files=["res://.godot/imported/hero_tileset.png-121d39266471a7d64c1b25c1f34061b2.ctex"]
+source_file="res://assets/textures/player/chainsaw_animations.png"
+dest_files=["res://.godot/imported/chainsaw_animations.png-4638ed2af77d7b821c79bda089212054.ctex"]
 
 [params]
 

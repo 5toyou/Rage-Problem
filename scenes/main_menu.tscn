@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://d4ld6qt1ob0f3"]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_jvxm0"]
-[ext_resource type="Texture2D" uid="uid://bv167jloav28t" path="res://assets/sprites/background_1.png" id="2_pd0eg"]
+[ext_resource type="Texture2D" uid="uid://bv167jloav28t" path="res://assets/textures/background/background_1.png" id="2_pd0eg"]
 [ext_resource type="PackedScene" uid="uid://uoj4112ov4id" path="res://scenes/settings_menu.tscn" id="3_lld2n"]
 
 [node name="main_menu" type="Control"]

@@ -8,7 +8,7 @@ var current_track: String = ""
 ## Plays a specific track by name
 func play_music(track_name: String) -> void:
 	if not tracks.has(track_name):
-		push_warning("Track '%s' not found in MusicManager!" % track_name)
+		push_warning("Track '%s' not found in Music manager!" % track_name)
 		return
 	
 	if current_track == track_name and playing:

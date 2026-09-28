@@ -12,11 +12,18 @@ const wall_slide_speed = 55.0
 # Wall jump parameters 
 const wall_jump_velocity_x = 125.0 
 const wall_jump_velocity_y = -275.0 
-const wall_jump_lock_time = 0.15 # Briefly locks horizontal input after a wall jump
-const wall_coyote_time = 0.1     # Forgiveness window after leaving a wall
+const wall_jump_lock_time = 0.15 
+const wall_coyote_time = 0.1     
 
-const coyote_time = 0.15        # Time window (seconds) to jump after walking off a ledge 
-const jump_buffer_time = 0.12   # Time window (seconds) to remember jump input before landing 
+# CLIMB MODE PARAMETERS
+@export var climb_speed: float = 90.0
+@export var climb_vault_velocity_y: float = -260.0
+@export var climb_vault_velocity_x: float = 110.0
+@export var climb_detect_distance: float = 24.0 
+@export var climb_wall_offset: float = 10.0     
+
+const coyote_time = 0.15        
+const jump_buffer_time = 0.12   
 
 # PARTICLES
 @export var landing_particles: GPUParticles2D
@@ -27,6 +34,8 @@ const jump_buffer_time = 0.12   # Time window (seconds) to remember jump input b
 @export var jump_sounds: Array[AudioStream] = [] 
 @export var land_sounds: Array[AudioStream] = [] 
 @export var wall_slide_sound: AudioStream 
+@export var chainsaw_equip_sound: AudioStream
+@export var chainsaw_idle_sound: AudioStream
 @export var death_sound: AudioStream 
 @export var step_interval_walk = 0.32 
 @export var step_interval_run = 0.20 
@@ -36,45 +45,67 @@ const jump_buffer_time = 0.12   # Time window (seconds) to remember jump input b
 @export var wall_ray_bottom_offset: float = 8.0
 @export var wall_ray_distance: float = 6.0
 
-@onready var animated_sprite = $AnimatedSprite2D 
-@onready var audio_player = get_node_or_null("AudioStreamPlayer2D") 
+@onready var animated_sprite = $AnimatedSprite2D
+@onready var audio_player = get_node_or_null("AudioStreamPlayer2D")
+@onready var anim_player = get_node_or_null("AnimationPlayer") as AnimationPlayer
+@onready var chainsaw_pivot = get_node_or_null("chainsaw_pivot") as Node2D
+@onready var chainsaw = get_node_or_null("chainsaw_pivot/chainsaw")
+@onready var spark_particles = get_node_or_null("chainsaw_pivot/chainsaw/spark_particles") as GPUParticles2D
 
 var slide_audio_player: AudioStreamPlayer2D 
+var chainsaw_audio_player: AudioStreamPlayer2D
 var gravity = ProjectSettings.get_setting("physics/2d/default_gravity") 
 var is_wall_sliding = false 
 var is_dead = false 
-var can_move = true   # Controls whether player input is registered 
+var can_move = true   
 var was_running_on_jump = false 
 var last_wall_normal = 0.0 
-var slide_wall_normal = 0.0   # Separate wall tracking for sticky sliding
+var slide_wall_normal = 0.0   
+
+# Persistent Facing Direction (1.0 = Right, -1.0 = Left)
+var facing_dir: float = 1.0
+
+# Climb State Variables
+var is_climb_mode: bool = false
+var is_climbing: bool = false
+var is_equipping: bool = false
+var must_release_jump_to_climb: bool = false
 
 var coyote_timer = 0.0 
 var jump_buffer_timer = 0.0 
 var wall_jump_lock_timer = 0.0
 var wall_coyote_timer = 0.0
 var footstep_timer = 0.0 
-var air_time = 0.0            # Tracks actual time spent airborne
-var just_spawned = true       # Prevents landing particles on level load
+var air_time = 0.0            
+var just_spawned = true        
 
+signal climb_mode_changed(is_climbing: bool)
 
 func _ready(): 
-	add_to_group("player") # Automatically adds player to "player" group for PauseMenu 
-	 
-	# Create and configure slide audio player 
+	add_to_group("player") 
+	
+	# Explicitly ensure climb states are reset on level load
+	is_climb_mode = false
+	is_climbing = false
+	is_equipping = false
+	must_release_jump_to_climb = false
+	
 	slide_audio_player = AudioStreamPlayer2D.new() 
 	slide_audio_player.bus = "Sound" 
-	add_child(slide_audio_player) 
+	add_child(slide_audio_player)
+	
+	chainsaw_audio_player = AudioStreamPlayer2D.new()
+	chainsaw_audio_player.bus = "Sound"
+	add_child(chainsaw_audio_player)
 
 	if audio_player: 
 		audio_player.bus = "Sound" 
 
-	# Fallback node search if not assigned in Inspector
 	if not landing_particles:
 		landing_particles = get_node_or_null("landing_particles") as GPUParticles2D
 	if not wall_slide_particles:
 		wall_slide_particles = get_node_or_null("wall_slide_particles") as GPUParticles2D
 
-	# Force particle nodes off on scene start
 	if landing_particles:
 		landing_particles.one_shot = true
 		landing_particles.emitting = false
@@ -83,54 +114,134 @@ func _ready():
 		wall_slide_particles.one_shot = false
 		wall_slide_particles.emitting = false
 
+	if chainsaw_pivot:
+		chainsaw_pivot.visible = false
 
-# Called by Pause_menu.gd when menu opens/closes 
+	if spark_particles:
+		spark_particles.emitting = false
+
+
+func _exit_tree() -> void:
+	# Clean up state and notify soundtrack manager when level unloads mid-climb
+	if is_climb_mode:
+		is_climb_mode = false
+		is_climbing = false
+		is_equipping = false
+		climb_mode_changed.emit(false)
+
+
+func _unhandled_input(event):
+	if can_move and not is_dead and not is_equipping and event.is_action_pressed("toggle_climb") and not event.is_echo():
+		if not is_climb_mode:
+			if is_on_floor() and abs(velocity.x) < 5.0:
+				is_equipping = true
+				is_climb_mode = true
+				velocity.x = 0.0
+				
+				play_sfx(chainsaw_equip_sound)
+				animated_sprite.play("chainsaw_equip")
+				if anim_player and anim_player.has_animation("chainsaw_equip"):
+					anim_player.play("chainsaw_equip")
+				
+				await animated_sprite.animation_finished
+				is_equipping = false
+				
+				climb_mode_changed.emit(true)
+		else:
+			if is_on_floor() and abs(velocity.x) < 5.0:
+				is_climb_mode = false
+				is_climbing = false
+				must_release_jump_to_climb = false
+				
+				climb_mode_changed.emit(false)
+
+func handle_chainsaw_idle_sound():
+	if not chainsaw_idle_sound or not chainsaw_audio_player:
+		return
+
+	if is_climb_mode and not is_equipping and not is_dead:
+		if not chainsaw_audio_player.playing:
+			chainsaw_audio_player.stream = chainsaw_idle_sound
+			chainsaw_audio_player.play()
+	else:
+		if chainsaw_audio_player.playing:
+			chainsaw_audio_player.stop()
+
 func set_active(active: bool) -> void: 
 	can_move = active 
 	if not can_move: 
 		velocity.x = 0.0 
 		footstep_timer = 0.0 
+		is_climbing = false
+		must_release_jump_to_climb = false
 		if slide_audio_player and slide_audio_player.playing: 
 			slide_audio_player.stop() 
+		if chainsaw_audio_player and chainsaw_audio_player.playing:
+			chainsaw_audio_player.stop()
 		if wall_slide_particles:
 			wall_slide_particles.emitting = false
+		if spark_particles:
+			spark_particles.emitting = false
 
 
-func _physics_process(delta): 
-	if is_dead: 
-		return 
+func _physics_process(delta):
+	if is_dead:
+		return
 
-	# Only take input direction if can_move is true 
-	var direction = Input.get_axis("move_left", "move_right") if can_move else 0.0 
-	var wall_normal = get_wall_normal().x 
+	var can_control = can_move and not is_equipping
+	var direction = Input.get_axis("move_left", "move_right") if can_control else 0.0
+	var wall_normal = get_wall_normal().x if is_on_wall() else 0.0
+	var jump_held = Input.is_action_pressed("jump") if can_control else false
+	var on_floor = is_on_floor()
+	var on_wall = is_on_wall()
 	
-	# Update sticky wall normal when touching a wall
+	if not jump_held:
+		must_release_jump_to_climb = false
+	
 	if wall_normal != 0.0:
 		slide_wall_normal = wall_normal
 
 	var is_pressing_into_wall = (direction < 0 and wall_normal > 0) or (direction > 0 and wall_normal < 0) 
-	
-	# CANCEL WALL SLIDE: Detect when pressing direction key away from wall
 	var is_pressing_away = (direction < 0 and slide_wall_normal < 0) or (direction > 0 and slide_wall_normal > 0)
 
-	# Update Wall Jump Lock & Wall Coyote Timers
 	if wall_jump_lock_timer > 0.0:
 		wall_jump_lock_timer -= delta
 
-	if is_wall_sliding or is_on_wall():
+	if is_wall_sliding or on_wall:
 		wall_coyote_timer = wall_coyote_time
 	else:
 		wall_coyote_timer -= delta
 
-	# 1. Gravity, Timers & Landing Logic
-	if is_on_floor(): 
+	# --- CLIMB MECHANIC LOGIC ---
+	if is_climb_mode and can_control:
+		var wall_info = get_nearby_wall_info()
+
+		if not wall_info.is_empty():
+			slide_wall_normal = wall_info["normal"]
+
+			if jump_held and not must_release_jump_to_climb:
+				is_climbing = true
+				velocity.y = -climb_speed
+				var target_x = wall_info["hit_x"] + (wall_info["normal"] * climb_wall_offset)
+				velocity.x = (target_x - global_position.x) * 15.0
+			else:
+				is_climbing = false
+		else:
+			if is_climbing and jump_held:
+				velocity.y = climb_vault_velocity_y
+				velocity.x = -slide_wall_normal * climb_vault_velocity_x
+			is_climbing = false
+	else:
+		is_climbing = false
+
+	# 1. Gravity, Timers & Landing
+	if on_floor: 
 		if just_spawned:
 			just_spawned = false
 			air_time = 0.0
-		elif air_time > 0.15: # Ignore small ground steps / micro-drops
+		elif air_time > 0.15:
 			if landing_particles:
 				landing_particles.restart()
-			
 			var sfx_to_play = land_sounds if not land_sounds.is_empty() else jump_sounds
 			play_sfx(sfx_to_play, 0.85, 0.98)
 
@@ -140,40 +251,43 @@ func _physics_process(delta):
 	else: 
 		air_time += delta
 		coyote_timer -= delta 
-		velocity.y += gravity * delta 
+		if not is_climbing:
+			velocity.y += gravity * delta 
 
-	# Jump Buffer Input (Only accept press if can_move is true) 
-	if can_move and Input.is_action_just_pressed("jump"): 
+	if can_control and not is_climb_mode and Input.is_action_just_pressed("jump"): 
 		jump_buffer_timer = jump_buffer_time 
 	else: 
 		jump_buffer_timer -= delta 
 
-	# 2. Wall Slide 
-	if is_on_wall() and not is_on_floor() and velocity.y > 0 and check_is_full_wall(slide_wall_normal): 
+	# 2. Wall Slide
+	var can_wall_slide = not is_climb_mode and not is_climbing and not on_floor and velocity.y > 0 and (on_wall or wall_coyote_timer > 0.0) and check_is_full_wall(slide_wall_normal)
+
+	if can_wall_slide:
 		if is_pressing_away:
 			is_wall_sliding = false
-		elif is_wall_sliding or is_pressing_into_wall: 
-			is_wall_sliding = true 
-			velocity.y = min(velocity.y, wall_slide_speed) 
-		else: 
-			is_wall_sliding = false 
-	else: 
-		is_wall_sliding = false 
+		else:
+			is_wall_sliding = true
+			velocity.y = min(velocity.y, wall_slide_speed)
+	else:
+		if is_climb_mode:
+			is_wall_sliding = false
+		elif not (is_pressing_into_wall and not on_floor and velocity.y > 0):
+			is_wall_sliding = false
 
-	handle_wall_slide_sound() 
+	handle_wall_slide_sound()
+	handle_chainsaw_idle_sound()
 
-	# Particles for wall sliding (handles both left and right walls)
 	if wall_slide_particles:
-		if is_wall_sliding:
+		if is_wall_sliding and not is_climb_mode:
 			wall_slide_particles.emitting = true
 			wall_slide_particles.position.x = -6.0 if slide_wall_normal > 0 else 6.0
 			wall_slide_particles.scale.x = 1.0 if slide_wall_normal > 0 else -1.0
 		else:
 			wall_slide_particles.emitting = false
 
-# 3. Jump & Wall Jump (with Coyote Time, Buffer & Corner Hops) 
-	if jump_buffer_timer > 0.0: 
-		if is_on_floor() or coyote_timer > 0.0: 
+	# 3. Jump & Wall Jump
+	if not is_climb_mode and jump_buffer_timer > 0.0: 
+		if on_floor or coyote_timer > 0.0: 
 			velocity.y = jump_velocity 
 			coyote_timer = 0.0 
 			jump_buffer_timer = 0.0 
@@ -184,19 +298,9 @@ func _physics_process(delta):
 				jump_wall = last_wall_normal
 
 			if jump_wall != 0.0: 
-				# Check if the player is holding the directional key TOWARD the wall
-				var holding_toward_wall = (direction < 0 and jump_wall > 0) or (direction > 0 and jump_wall < 0)
-				
-				if holding_toward_wall:
-					# CLIMB / CORNER HOP: Push straight up and maintain movement onto the platform
-					velocity.y = wall_jump_velocity_y 
-					velocity.x = direction * speed
-					wall_jump_lock_timer = 0.0 # Do NOT lock input so player glides onto floor
-				else:
-					# STANDARD WALL JUMP: Launch away from wall
-					velocity.x = jump_wall * wall_jump_velocity_x 
-					velocity.y = wall_jump_velocity_y 
-					wall_jump_lock_timer = wall_jump_lock_time # Briefly lock input
+				velocity.x = jump_wall * wall_jump_velocity_x 
+				velocity.y = wall_jump_velocity_y 
+				wall_jump_lock_timer = wall_jump_lock_time
 				
 				last_wall_normal = jump_wall 
 				is_wall_sliding = false
@@ -204,45 +308,50 @@ func _physics_process(delta):
 				jump_buffer_timer = 0.0 
 				play_sfx(jump_sounds)
 
-	if can_move and Input.is_action_just_released("jump") and velocity.y < 0: 
+	if can_control and not is_climb_mode and Input.is_action_just_released("jump") and velocity.y < 0: 
 		velocity.y *= jump_cutoff 
 
-	# 4. Horizontal Speed & Sprinting 
-	var shift_pressed = (Input.is_action_pressed("run") or Input.is_key_pressed(KEY_SHIFT)) if can_move else false 
+	# 4. Horizontal Speed & Sprinting
+	var shift_pressed = Input.is_action_pressed("run") if can_control else false 
 	var is_running = false 
 
-	if is_on_floor() or is_wall_sliding or is_on_wall(): 
-		was_running_on_jump = shift_pressed 
-		is_running = shift_pressed 
-	else: 
-		is_running = shift_pressed and was_running_on_jump 
+	if not is_climb_mode:
+		if on_floor or is_wall_sliding or on_wall: 
+			was_running_on_jump = shift_pressed 
+			is_running = shift_pressed 
+		else: 
+			is_running = shift_pressed and was_running_on_jump 
 
 	var current_speed = sprint_speed if is_running else speed 
 
-	if is_on_floor(): 
+	if on_floor: 
 		if direction: 
 			velocity.x = direction * current_speed 
 		else: 
 			velocity.x = 0 
-	elif is_wall_sliding:
-		velocity.x = -slide_wall_normal * 10.0
+	elif is_wall_sliding or is_climbing:
+		pass 
 	else: 
-		# Ignore player horizontal input if locked from a wall jump
 		if wall_jump_lock_timer <= 0.0:
 			if direction: 
 				velocity.x = move_toward(velocity.x, direction * current_speed, air_acceleration * delta) 
 			else: 
 				velocity.x = move_toward(velocity.x, 0, air_deceleration * delta) 
 
-	# 5. Move & Collision 
 	move_and_slide() 
 	check_saw_collision() 
+
+	# Stop climbing immediately if hitting a ceiling while moving up and force fall
+	if is_climbing and is_on_ceiling():
+		is_climbing = false
+		must_release_jump_to_climb = true
+		velocity.y = 0.0
 
 	if is_dead: 
 		return 
 
 	# 6. Footstep Sound Logic 
-	if is_on_floor() and direction != 0 and abs(get_real_velocity().x) > 5.0: 
+	if on_floor and direction != 0 and abs(get_real_velocity().x) > 5.0: 
 		footstep_timer -= delta 
 		if footstep_timer <= 0.0: 
 			play_sfx(walk_sounds, 0.92, 1.08) 
@@ -250,30 +359,173 @@ func _physics_process(delta):
 	else: 
 		footstep_timer = 0.0 
 
-	# 7. Animations 
-	if is_wall_sliding: 
-		animated_sprite.play("wall slide") 
-		animated_sprite.flip_h = slide_wall_normal > 0 
-	elif is_on_floor(): 
-		if direction != 0 and abs(get_real_velocity().x) > 5.0: 
-			animated_sprite.flip_h = direction < 0 
-			if is_running: 
-				animated_sprite.play("run") 
+	# 7. FACING DIRECTION & CHAINSAW FLIPPING 
+	if is_climbing:
+		facing_dir = -1.0 if slide_wall_normal > 0 else 1.0
+	elif direction != 0:
+		facing_dir = -1.0 if direction < 0 else 1.0
+
+	animated_sprite.flip_h = (facing_dir < 0)
+
+	if chainsaw_pivot:
+		chainsaw_pivot.scale.x = facing_dir
+
+	# 8. ANIMATIONS, CHAINSAW & DYNAMIC SPARK COLOR
+	if chainsaw_pivot:
+		chainsaw_pivot.visible = is_climb_mode and not is_equipping
+
+	if spark_particles:
+		spark_particles.emitting = is_climbing
+		if is_climbing or is_wall_sliding:
+			update_spark_color_from_wall()
+
+	if is_equipping:
+		pass
+	elif is_climb_mode:
+		if chainsaw and chainsaw.has_method("play"):
+			if chainsaw.sprite_frames and chainsaw.sprite_frames.has_animation("chainteeth_idle"):
+				if not chainsaw.is_playing() or chainsaw.animation != "chainteeth_idle":
+					chainsaw.play("chainteeth_idle")
+					
+		if is_climbing:
+			if anim_player:
+				anim_player.play("chainsaw_slide")
+			animated_sprite.play("chainsaw_slide") 
+		elif on_floor: 
+			if direction != 0: 
+				if anim_player:
+					anim_player.play("chainsaw_walk")
+				animated_sprite.play("chainsaw_walk") 
 			else: 
-				animated_sprite.play("walk") 
+				if anim_player:
+					anim_player.play("chainsaw_idle")
+				animated_sprite.play("chainsaw_idle") 
 		else: 
-			animated_sprite.play("idle") 
-	else: 
-		if direction != 0: 
-			animated_sprite.flip_h = direction < 0 
-
-		if velocity.y < 0: 
-			animated_sprite.play("jump") 
+			if anim_player:
+				anim_player.play("chainsaw_idle")
+			animated_sprite.play("chainsaw_idle") 
+	else:
+		if anim_player and anim_player.is_playing():
+			anim_player.stop()
+			
+		if chainsaw and chainsaw.has_method("stop"):
+			chainsaw.stop()
+			
+		if is_wall_sliding: 
+			animated_sprite.play("wall slide") 
+		elif on_floor: 
+			if direction != 0 and abs(get_real_velocity().x) > 5.0: 
+				if is_running: 
+					animated_sprite.play("run") 
+				else: 
+					animated_sprite.play("walk") 
+			else: 
+				animated_sprite.play("idle") 
 		else: 
-			animated_sprite.play("fall") 
+			if velocity.y < 0: 
+				animated_sprite.play("jump") 
+			else: 
+				animated_sprite.play("fall")
 
 
-# Helper function to cast two rays (top and bottom) ensuring wall covers body height
+func update_spark_color_from_wall() -> void:
+	if not spark_particles or slide_wall_normal == 0.0:
+		return
+
+	var space_state = get_world_2d().direct_space_state
+	if not space_state:
+		return
+
+	var ray_dir = Vector2(-slide_wall_normal * (climb_detect_distance + 8.0), 0)
+	var query = PhysicsRayQueryParameters2D.create(global_position, global_position + ray_dir)
+	query.exclude = [get_rid()]
+	query.collision_mask = collision_mask
+
+	var hit = space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+
+	var collider = hit.get("collider")
+	if not is_instance_valid(collider):
+		return
+
+	var sampled_color: Variant = null
+
+	if collider is TileMap:
+		var rid = hit.get("rid", RID())
+		var tile_coords = collider.get_coords_for_body_rid(rid)
+		if tile_coords != Vector2i(-1, -1):
+			for layer in range(collider.get_layers_count()):
+				var data = collider.get_cell_tile_data(layer, tile_coords)
+				if data:
+					var color_val = data.get_custom_data("particle_color")
+					if color_val is Color:
+						sampled_color = color_val
+						break
+
+	elif collider.has_method("local_to_map") and collider.has_method("get_cell_tile_data"):
+		var hit_pos = hit.get("position", Vector2.ZERO)
+		var tile_coords = collider.local_to_map(collider.to_local(hit_pos))
+		var data = collider.get_cell_tile_data(tile_coords)
+		if data:
+			var color_val = data.get_custom_data("particle_color")
+			if color_val is Color:
+				sampled_color = color_val
+
+	if sampled_color is Color:
+		spark_particles.modulate = sampled_color
+
+
+func is_ray_hit_hazard(hit: Dictionary) -> bool:
+	if hit.is_empty():
+		return false
+	var collider = hit.get("collider")
+	if not is_instance_valid(collider):
+		return false
+		
+	var tile_data: TileData = null
+	if collider is TileMap:
+		var rid = hit.get("rid", RID())
+		var tile_coords = collider.get_coords_for_body_rid(rid)
+		if tile_coords != Vector2i(-1, -1):
+			for layer in range(collider.get_layers_count()):
+				var data = collider.get_cell_tile_data(layer, tile_coords)
+				if data and data.get_custom_data("is_hazard") == true:
+					return true
+	elif collider.has_method("local_to_map") and collider.has_method("get_cell_tile_data"):
+		var hit_pos = hit.get("position", Vector2.ZERO)
+		var tile_coords = collider.local_to_map(collider.to_local(hit_pos))
+		var data = collider.get_cell_tile_data(tile_coords)
+		if data and data.get_custom_data("is_hazard") == true:
+			return true
+	return false
+
+
+func get_nearby_wall_info() -> Dictionary:
+	var space_state = get_world_2d().direct_space_state
+	if not space_state:
+		return {}
+
+	var check_offsets = [Vector2(0, -10), Vector2(0, 0), Vector2(0, 8)]
+	for offset in check_offsets:
+		for dir in [-1.0, 1.0]:
+			var origin = global_position + offset
+			var ray_target = origin + Vector2(dir * climb_detect_distance, 0)
+			var query = PhysicsRayQueryParameters2D.create(origin, ray_target)
+			query.exclude = [get_rid()]
+			query.collision_mask = collision_mask
+			var hit = space_state.intersect_ray(query)
+			if not hit.is_empty():
+				if is_ray_hit_hazard(hit):
+					continue
+				if abs(hit.normal.x) > 0.7: 
+					return {
+						"normal": hit.normal.x,
+						"hit_x": hit.position.x
+					}
+	return {}
+
+
 func check_is_full_wall(wall_normal_x: float) -> bool:
 	if wall_normal_x == 0.0:
 		return false
@@ -284,7 +536,6 @@ func check_is_full_wall(wall_normal_x: float) -> bool:
 
 	var ray_dir = Vector2(-wall_normal_x * wall_ray_distance, 0)
 
-	# Top ray check
 	var query_top = PhysicsRayQueryParameters2D.create(
 		global_position + Vector2(0, wall_ray_top_offset),
 		global_position + Vector2(0, wall_ray_top_offset) + ray_dir
@@ -293,7 +544,6 @@ func check_is_full_wall(wall_normal_x: float) -> bool:
 	query_top.collision_mask = collision_mask
 	var hit_top = space_state.intersect_ray(query_top)
 
-	# Bottom ray check
 	var query_bottom = PhysicsRayQueryParameters2D.create(
 		global_position + Vector2(0, wall_ray_bottom_offset),
 		global_position + Vector2(0, wall_ray_bottom_offset) + ray_dir
@@ -302,10 +552,12 @@ func check_is_full_wall(wall_normal_x: float) -> bool:
 	query_bottom.collision_mask = collision_mask
 	var hit_bottom = space_state.intersect_ray(query_bottom)
 
+	if is_ray_hit_hazard(hit_top) or is_ray_hit_hazard(hit_bottom):
+		return false
+
 	return not hit_top.is_empty() and not hit_bottom.is_empty()
 
 
-# Universal SFX Helper 
 func play_sfx(sound, min_pitch = 0.94, max_pitch = 1.06): 
 	if not audio_player or not sound: 
 		return 
@@ -325,15 +577,15 @@ func handle_wall_slide_sound():
 	if not wall_slide_sound: 
 		return 
 
-	if is_wall_sliding and not slide_audio_player.playing: 
+	if (is_wall_sliding or is_climbing) and not slide_audio_player.playing: 
 		slide_audio_player.stream = wall_slide_sound 
 		slide_audio_player.play() 
-	elif not is_wall_sliding and slide_audio_player.playing: 
+	elif not is_wall_sliding and not is_climbing and slide_audio_player.playing: 
 		slide_audio_player.stop() 
 
 
 func check_saw_collision(): 
-	for i in get_slide_collision_count(): 
+	for i in range(get_slide_collision_count()): 
 		var collision = get_slide_collision(i) 
 		var collider = collision.get_collider() 
 
@@ -341,7 +593,7 @@ func check_saw_collision():
 			var rid = collision.get_collider_rid() 
 			var tile_coords = collider.get_coords_for_body_rid(rid) 
 
-			for layer in collider.get_layers_count(): 
+			for layer in range(collider.get_layers_count()): 
 				var tile_data = collider.get_cell_tile_data(layer, tile_coords) 
 				if tile_data and tile_data.get_custom_data("is_hazard"): 
 					die() 
@@ -351,28 +603,36 @@ func check_saw_collision():
 func die(): 
 	if is_dead: 
 		return 
-
+	
 	is_dead = true 
+	is_equipping = false
 	velocity = Vector2.ZERO 
-
+	
 	if landing_particles:
 		landing_particles.emitting = false
 	if wall_slide_particles:
 		wall_slide_particles.emitting = false
-
+	if spark_particles:
+		spark_particles.emitting = false
+		
+	if chainsaw_pivot:
+		chainsaw_pivot.visible = false
+	
 	if slide_audio_player and slide_audio_player.playing: 
-		slide_audio_player.stop() 
-
+		slide_audio_player.stop()
+	if chainsaw_audio_player and chainsaw_audio_player.playing:
+		chainsaw_audio_player.stop()
+	
 	if audio_player: 
 		audio_player.stop() 
 	play_sfx(death_sound, 0.95, 1.05) 
-
+	
 	var col_shape = get_node_or_null("CollisionShape2D") 
 	if col_shape: 
 		col_shape.set_deferred("disabled", true) 
-
+	
 	animated_sprite.play("death") 
-
+	
 	if animated_sprite.sprite_frames and animated_sprite.sprite_frames.has_animation("death"): 
 		if not animated_sprite.sprite_frames.get_animation_loop("death"): 
 			await animated_sprite.animation_finished 
@@ -380,5 +640,5 @@ func die():
 			await get_tree().create_timer(0.8).timeout 
 	else: 
 		await get_tree().create_timer(0.8).timeout 
-
+	
 	get_tree().reload_current_scene()

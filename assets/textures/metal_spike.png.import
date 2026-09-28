@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcxvmtlmcp1or"
-path="res://.godot/imported/saw.png-bd3291a58d06e519aa5b702853a88da1.ctex"
+uid="uid://e3fod4mh47c6"
+path="res://.godot/imported/metal_spike.png-0c4ee9fac2ce2b74e44e366e26c9d4ab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/saw.png"
-dest_files=["res://.godot/imported/saw.png-bd3291a58d06e519aa5b702853a88da1.ctex"]
+source_file="res://assets/textures/metal_spike.png"
+dest_files=["res://.godot/imported/metal_spike.png-0c4ee9fac2ce2b74e44e366e26c9d4ab.ctex"]
 
 [params]
 

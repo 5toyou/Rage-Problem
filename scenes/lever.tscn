@@ -1,51 +1,49 @@
 [gd_scene load_steps=8 format=3 uid="uid://cwyqvjjuqjfgk"]
 
 [ext_resource type="Script" path="res://lever.gd" id="1_ad1am"]
-[ext_resource type="Texture2D" uid="uid://cpnlxwkrf01rg" path="res://assets/sprites/lever.png" id="2_23tlr"]
+[ext_resource type="Texture2D" uid="uid://cpnlxwkrf01rg" path="res://assets/textures/button.png" id="2_l38rk"]
 [ext_resource type="AudioStream" uid="uid://bbqclanbxklbe" path="res://assets/sounds/lever_press.mp3" id="3_ow3jn"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_lkad3"]
-atlas = ExtResource("2_23tlr")
-region = Rect2(0, 0, 16, 16)
+[sub_resource type="AtlasTexture" id="AtlasTexture_xjarv"]
+atlas = ExtResource("2_l38rk")
+region = Rect2(0, 0, 16, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_a0fr0"]
-atlas = ExtResource("2_23tlr")
-region = Rect2(16, 0, 16, 16)
+[sub_resource type="AtlasTexture" id="AtlasTexture_gkj7o"]
+atlas = ExtResource("2_l38rk")
+region = Rect2(16, 0, 16, 32)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_ix8n8"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_dhbv7"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_lkad3")
+"texture": SubResource("AtlasTexture_xjarv")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_a0fr0")
+"texture": SubResource("AtlasTexture_gkj7o")
 }],
 "loop": false,
 "name": &"toggle",
-"speed": 24.0
+"speed": 10.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dst2s"]
-size = Vector2(22, 34)
+size = Vector2(22, 32)
 
 [node name="lever" type="Area2D"]
 collision_layer = 0
 script = ExtResource("1_ad1am")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-sprite_frames = SubResource("SpriteFrames_ix8n8")
+sprite_frames = SubResource("SpriteFrames_dhbv7")
 animation = &"toggle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 7)
 shape = SubResource("RectangleShape2D_dst2s")
 
 [node name="PromptHUD" type="Label" parent="."]
 visible = false
-offset_top = -18.0
-offset_right = 28.0
-offset_bottom = 5.0
+offset_top = -25.0
+offset_right = 23.0
 theme_override_font_sizes/font_size = 8
 text = "[ E ]"
 

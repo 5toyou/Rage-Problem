@@ -1,14 +1,14 @@
 [gd_scene load_steps=7 format=3 uid="uid://iidsvubbvwuv"]
 
 [ext_resource type="Script" path="res://scripts/movement and obstacles/moving_saw.gd" id="1_48ab8"]
-[ext_resource type="Texture2D" uid="uid://bcxvmtlmcp1or" path="res://assets/sprites/saw.png" id="2_1bc2m"]
+[ext_resource type="Texture2D" uid="uid://bcxvmtlmcp1or" path="res://assets/textures/circular_saw.png" id="2_pl1dt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_kg6qb"]
-atlas = ExtResource("2_1bc2m")
+atlas = ExtResource("2_pl1dt")
 region = Rect2(0, 0, 32, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_keden"]
-atlas = ExtResource("2_1bc2m")
+atlas = ExtResource("2_pl1dt")
 region = Rect2(32, 0, 32, 16)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_r4uii"]

@@ -475,9 +475,10 @@ scale_min = 0.5
 [node name="CharacterBody2D" type="CharacterBody2D" groups=["player"]]
 z_index = 1
 script = ExtResource("1_4bmf1")
-climb_speed = 150.0
-climb_vault_velocity_y = -250.0
-climb_vault_velocity_x = 100.0
+climb_speed = 1000.0
+climb_acceleration = 200.0
+climb_vault_velocity_y = -200.0
+climb_vault_velocity_x = 150.0
 climb_detect_distance = 15.0
 walk_sounds = Array[AudioStream]([ExtResource("2_npdwe"), ExtResource("3_6ivfa"), ExtResource("4_chykp")])
 jump_sounds = Array[AudioStream]([ExtResource("5_yo5bp"), ExtResource("6_pb55l"), ExtResource("7_uc41r")])
@@ -487,7 +488,7 @@ death_sound = ExtResource("9_ntpi2")
 step_interval_walk = 0.5
 
 [node name="Camera2D" type="Camera2D" parent="."]
-zoom = Vector2(1.5, 1.5)
+zoom = Vector2(1.6, 1.6)
 process_callback = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -538,10 +539,11 @@ bus = &"Sound"
 position = Vector2(0, 14)
 emitting = false
 process_material = SubResource("ParticleProcessMaterial_uo4rf")
+texture = ExtResource("13_7doaj")
 one_shot = true
 explosiveness = 1.0
 
 [node name="wall_slide_particles" type="GPUParticles2D" parent="."]
-visible = false
 position = Vector2(0, 14)
 process_material = SubResource("ParticleProcessMaterial_lxpr4")
+texture = ExtResource("13_7doaj")

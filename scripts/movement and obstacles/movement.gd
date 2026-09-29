@@ -17,6 +17,7 @@ const wall_coyote_time = 0.1
 
 # CLIMB MODE PARAMETERS
 @export var climb_speed: float = 90.0
+@export var climb_acceleration: float = 350.0 # <--- Added acceleration rate
 @export var climb_vault_velocity_y: float = -260.0
 @export var climb_vault_velocity_x: float = 110.0
 @export var climb_detect_distance: float = 24.0 
@@ -212,7 +213,7 @@ func _physics_process(delta):
 	else:
 		wall_coyote_timer -= delta
 
-	# --- CLIMB MECHANIC LOGIC ---
+	# --- CLIMB MECHANIC LOGIC WITH ACCELERATION ---
 	if is_climb_mode and can_control:
 		var wall_info = get_nearby_wall_info()
 
@@ -221,7 +222,8 @@ func _physics_process(delta):
 
 			if jump_held and not must_release_jump_to_climb:
 				is_climbing = true
-				velocity.y = -climb_speed
+				# Smoothly accelerate vertical velocity up to -climb_speed
+				velocity.y = move_toward(velocity.y, -climb_speed, climb_acceleration * delta)
 				var target_x = wall_info["hit_x"] + (wall_info["normal"] * climb_wall_offset)
 				velocity.x = (target_x - global_position.x) * 15.0
 			else:
@@ -241,6 +243,10 @@ func _physics_process(delta):
 			air_time = 0.0
 		elif air_time > 0.15:
 			if landing_particles:
+				# Sample floor tile color for landing particles
+				var floor_color = get_tile_color_from_ray(global_position, global_position + Vector2(0, 16.0))
+				if floor_color is Color:
+					landing_particles.modulate = floor_color
 				landing_particles.restart()
 			var sfx_to_play = land_sounds if not land_sounds.is_empty() else jump_sounds
 			play_sfx(sfx_to_play, 0.85, 0.98)
@@ -282,6 +288,12 @@ func _physics_process(delta):
 			wall_slide_particles.emitting = true
 			wall_slide_particles.position.x = -6.0 if slide_wall_normal > 0 else 6.0
 			wall_slide_particles.scale.x = 1.0 if slide_wall_normal > 0 else -1.0
+			
+			# Sample wall color for wall slide particles
+			var wall_ray_dir = Vector2(-slide_wall_normal * 12.0, 0)
+			var wall_color = get_tile_color_from_ray(global_position, global_position + wall_ray_dir)
+			if wall_color is Color:
+				wall_slide_particles.modulate = wall_color
 		else:
 			wall_slide_particles.emitting = false
 
@@ -428,26 +440,23 @@ func _physics_process(delta):
 				animated_sprite.play("fall")
 
 
-func update_spark_color_from_wall() -> void:
-	if not spark_particles or slide_wall_normal == 0.0:
-		return
-
+# Universal helper function to sample tile color from any raycast query
+func get_tile_color_from_ray(origin: Vector2, target: Vector2) -> Variant:
 	var space_state = get_world_2d().direct_space_state
 	if not space_state:
-		return
+		return null
 
-	var ray_dir = Vector2(-slide_wall_normal * (climb_detect_distance + 8.0), 0)
-	var query = PhysicsRayQueryParameters2D.create(global_position, global_position + ray_dir)
+	var query = PhysicsRayQueryParameters2D.create(origin, target)
 	query.exclude = [get_rid()]
 	query.collision_mask = collision_mask
 
 	var hit = space_state.intersect_ray(query)
 	if hit.is_empty():
-		return
+		return null
 
 	var collider = hit.get("collider")
 	if not is_instance_valid(collider):
-		return
+		return null
 
 	var sampled_color: Variant = null
 
@@ -472,8 +481,17 @@ func update_spark_color_from_wall() -> void:
 			if color_val is Color:
 				sampled_color = color_val
 
-	if sampled_color is Color:
-		spark_particles.modulate = sampled_color
+	return sampled_color
+
+
+func update_spark_color_from_wall() -> void:
+	if not spark_particles or slide_wall_normal == 0.0:
+		return
+
+	var ray_dir = Vector2(-slide_wall_normal * (climb_detect_distance + 8.0), 0)
+	var wall_color = get_tile_color_from_ray(global_position, global_position + ray_dir)
+	if wall_color is Color:
+		spark_particles.modulate = wall_color
 
 
 func is_ray_hit_hazard(hit: Dictionary) -> bool:

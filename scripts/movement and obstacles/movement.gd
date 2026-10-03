@@ -6,18 +6,25 @@ const sprint_speed = 170.0
 const air_acceleration = 1100.0 
 const air_deceleration = 400.0 
 const jump_velocity = -320.0 
-const jump_cutoff = 0.4 
+const jump_cutoff = 0.8 
 const wall_slide_speed = 55.0 
 
 # Wall jump parameters 
-const wall_jump_velocity_x = 125.0 
-const wall_jump_velocity_y = -275.0 
-const wall_jump_lock_time = 0.15 
-const wall_coyote_time = 0.1     
+const wall_jump_velocity_x = 200.0 
+const wall_jump_velocity_y = -250.0 
+const wall_jump_lock_time = 0.05 
+const wall_coyote_time = 0.1      
+
+# Ledge Assist / Mantle Parameters (Increased values for a fast, snappy vault)
+@export var ledge_ray_top_offset: float = -20.0   
+@export var ledge_ray_bottom_offset: float = -4.0 
+@export var ledge_forward_distance: float = 12.0  
+@export var ledge_vault_boost_y: float = -280.0   
+@export var ledge_vault_boost_x: float = 150.0    
 
 # CLIMB MODE PARAMETERS
 @export var climb_speed: float = 90.0
-@export var climb_acceleration: float = 350.0 # <--- Added acceleration rate
+@export var climb_acceleration: float = 350.0 
 @export var climb_vault_velocity_y: float = -260.0
 @export var climb_vault_velocity_x: float = 110.0
 @export var climb_detect_distance: float = 24.0 
@@ -58,10 +65,10 @@ var chainsaw_audio_player: AudioStreamPlayer2D
 var gravity = ProjectSettings.get_setting("physics/2d/default_gravity") 
 var is_wall_sliding = false 
 var is_dead = false 
-var can_move = true   
+var can_move = true    
 var was_running_on_jump = false 
 var last_wall_normal = 0.0 
-var slide_wall_normal = 0.0   
+var slide_wall_normal = 0.0    
 
 # Persistent Facing Direction (1.0 = Right, -1.0 = Left)
 var facing_dir: float = 1.0
@@ -71,6 +78,7 @@ var is_climb_mode: bool = false
 var is_climbing: bool = false
 var is_equipping: bool = false
 var must_release_jump_to_climb: bool = false
+var is_ledge_vaulting: bool = false
 
 var coyote_timer = 0.0 
 var jump_buffer_timer = 0.0 
@@ -85,11 +93,11 @@ signal climb_mode_changed(is_climbing: bool)
 func _ready(): 
 	add_to_group("player") 
 	
-	# Explicitly ensure climb states are reset on level load
 	is_climb_mode = false
 	is_climbing = false
 	is_equipping = false
 	must_release_jump_to_climb = false
+	is_ledge_vaulting = false
 	
 	slide_audio_player = AudioStreamPlayer2D.new() 
 	slide_audio_player.bus = "Sound" 
@@ -121,13 +129,16 @@ func _ready():
 	if spark_particles:
 		spark_particles.emitting = false
 
+	if SceneTransition and SceneTransition.is_transitioning:
+		set_active(false)
+
 
 func _exit_tree() -> void:
-	# Clean up state and notify soundtrack manager when level unloads mid-climb
 	if is_climb_mode:
 		is_climb_mode = false
 		is_climbing = false
 		is_equipping = false
+		is_ledge_vaulting = false
 		climb_mode_changed.emit(false)
 
 
@@ -137,6 +148,7 @@ func _unhandled_input(event):
 			if is_on_floor() and abs(velocity.x) < 5.0:
 				is_equipping = true
 				is_climb_mode = true
+				is_ledge_vaulting = false
 				velocity.x = 0.0
 				
 				play_sfx(chainsaw_equip_sound)
@@ -156,6 +168,7 @@ func _unhandled_input(event):
 				
 				climb_mode_changed.emit(false)
 
+
 func handle_chainsaw_idle_sound():
 	if not chainsaw_idle_sound or not chainsaw_audio_player:
 		return
@@ -168,6 +181,7 @@ func handle_chainsaw_idle_sound():
 		if chainsaw_audio_player.playing:
 			chainsaw_audio_player.stop()
 
+
 func set_active(active: bool) -> void: 
 	can_move = active 
 	if not can_move: 
@@ -175,6 +189,8 @@ func set_active(active: bool) -> void:
 		footstep_timer = 0.0 
 		is_climbing = false
 		must_release_jump_to_climb = false
+		is_ledge_vaulting = false
+		
 		if slide_audio_player and slide_audio_player.playing: 
 			slide_audio_player.stop() 
 		if chainsaw_audio_player and chainsaw_audio_player.playing:
@@ -221,8 +237,10 @@ func _physics_process(delta):
 			slide_wall_normal = wall_info["normal"]
 
 			if jump_held and not must_release_jump_to_climb:
+				if not is_climbing and velocity.y > 0:
+					velocity.y = 0.0
+					
 				is_climbing = true
-				# Smoothly accelerate vertical velocity up to -climb_speed
 				velocity.y = move_toward(velocity.y, -climb_speed, climb_acceleration * delta)
 				var target_x = wall_info["hit_x"] + (wall_info["normal"] * climb_wall_offset)
 				velocity.x = (target_x - global_position.x) * 15.0
@@ -243,7 +261,6 @@ func _physics_process(delta):
 			air_time = 0.0
 		elif air_time > 0.15:
 			if landing_particles:
-				# Sample floor tile color for landing particles
 				var floor_color = get_tile_color_from_ray(global_position, global_position + Vector2(0, 16.0))
 				if floor_color is Color:
 					landing_particles.modulate = floor_color
@@ -289,7 +306,6 @@ func _physics_process(delta):
 			wall_slide_particles.position.x = -6.0 if slide_wall_normal > 0 else 6.0
 			wall_slide_particles.scale.x = 1.0 if slide_wall_normal > 0 else -1.0
 			
-			# Sample wall color for wall slide particles
 			var wall_ray_dir = Vector2(-slide_wall_normal * 12.0, 0)
 			var wall_color = get_tile_color_from_ray(global_position, global_position + wall_ray_dir)
 			if wall_color is Color:
@@ -298,39 +314,45 @@ func _physics_process(delta):
 			wall_slide_particles.emitting = false
 
 	# 3. Jump & Wall Jump
-	if not is_climb_mode and jump_buffer_timer > 0.0: 
-		if on_floor or coyote_timer > 0.0: 
-			velocity.y = jump_velocity 
-			coyote_timer = 0.0 
-			jump_buffer_timer = 0.0 
-			play_sfx(jump_sounds) 
-		elif wall_coyote_timer > 0.0: 
+	if not is_climb_mode:
+		if jump_buffer_timer > 0.0 and (on_floor or coyote_timer > 0.0):
+			velocity.y = jump_velocity
+			coyote_timer = 0.0
+			jump_buffer_timer = 0.0
+			play_sfx(jump_sounds)
+		elif Input.is_action_just_pressed("jump") and wall_coyote_timer > 0.0 and velocity.y >= -25.0:
 			var jump_wall = wall_normal if wall_normal != 0.0 else slide_wall_normal
 			if jump_wall == 0.0:
 				jump_wall = last_wall_normal
 
-			if jump_wall != 0.0: 
-				velocity.x = jump_wall * wall_jump_velocity_x 
-				velocity.y = wall_jump_velocity_y 
+			if jump_wall != 0.0:
+				velocity.x = jump_wall * wall_jump_velocity_x
+				velocity.y = wall_jump_velocity_y
 				wall_jump_lock_timer = wall_jump_lock_time
 				
-				last_wall_normal = jump_wall 
+				# Strip sprint status so sprinting cannot affect wall jump trajectory
+				was_running_on_jump = false 
+				
+				last_wall_normal = jump_wall
 				is_wall_sliding = false
 				wall_coyote_timer = 0.0
-				jump_buffer_timer = 0.0 
+				jump_buffer_timer = 0.0
 				play_sfx(jump_sounds)
 
-	if can_control and not is_climb_mode and Input.is_action_just_released("jump") and velocity.y < 0: 
-		velocity.y *= jump_cutoff 
+	if can_control and not is_climb_mode and Input.is_action_just_released("jump") and velocity.y < 0:
+		velocity.y *= jump_cutoff
 
 	# 4. Horizontal Speed & Sprinting
 	var shift_pressed = Input.is_action_pressed("run") if can_control else false 
 	var is_running = false 
 
 	if not is_climb_mode:
-		if on_floor or is_wall_sliding or on_wall: 
+		if on_floor: 
 			was_running_on_jump = shift_pressed 
 			is_running = shift_pressed 
+		elif is_wall_sliding or on_wall:
+			# Prevent wall contact from priming or executing sprint
+			is_running = false
 		else: 
 			is_running = shift_pressed and was_running_on_jump 
 
@@ -350,10 +372,22 @@ func _physics_process(delta):
 			else: 
 				velocity.x = move_toward(velocity.x, 0, air_deceleration * delta) 
 
+	# 5. Ledge Vault Assist (Fast mantle trigger)
+	if not is_climb_mode and not on_floor and direction != 0 and not is_ledge_vaulting:
+		if velocity.y > -50.0:
+			if check_for_ledge(direction):
+				velocity.y = ledge_vault_boost_y
+				velocity.x = direction * ledge_vault_boost_x
+				is_ledge_vaulting = true
+				
+				animated_sprite.play("ledge climb")
+				if anim_player and anim_player.has_animation("ledge climb"):
+					anim_player.play("ledge climb")
+
 	move_and_slide() 
 	check_saw_collision() 
+	check_squish_collision()
 
-	# Stop climbing immediately if hitting a ceiling while moving up and force fall
 	if is_climbing and is_on_ceiling():
 		is_climbing = false
 		must_release_jump_to_climb = true
@@ -372,7 +406,7 @@ func _physics_process(delta):
 		footstep_timer = 0.0 
 
 	# 7. FACING DIRECTION & CHAINSAW FLIPPING 
-	if is_climbing:
+	if is_climbing or is_wall_sliding:
 		facing_dir = -1.0 if slide_wall_normal > 0 else 1.0
 	elif direction != 0:
 		facing_dir = -1.0 if direction < 0 else 1.0
@@ -383,6 +417,15 @@ func _physics_process(delta):
 		chainsaw_pivot.scale.x = facing_dir
 
 	# 8. ANIMATIONS, CHAINSAW & DYNAMIC SPARK COLOR
+	
+	# Release vault lock when landed, attached to wall, or when animation finishes
+	if is_ledge_vaulting:
+		var anim_done = false
+		if animated_sprite.animation != "ledge climb" or not animated_sprite.is_playing():
+			anim_done = true
+		if on_floor or is_wall_sliding or anim_done:
+			is_ledge_vaulting = false
+
 	if chainsaw_pivot:
 		chainsaw_pivot.visible = is_climb_mode and not is_equipping
 
@@ -393,6 +436,8 @@ func _physics_process(delta):
 
 	if is_equipping:
 		pass
+	elif is_ledge_vaulting:
+		pass # Lock animation state so jump/fall animations don't override the vault
 	elif is_climb_mode:
 		if chainsaw and chainsaw.has_method("play"):
 			if chainsaw.sprite_frames and chainsaw.sprite_frames.has_animation("chainteeth_idle"):
@@ -440,7 +485,6 @@ func _physics_process(delta):
 				animated_sprite.play("fall")
 
 
-# Universal helper function to sample tile color from any raycast query
 func get_tile_color_from_ray(origin: Vector2, target: Vector2) -> Variant:
 	var space_state = get_world_2d().direct_space_state
 	if not space_state:
@@ -576,6 +620,52 @@ func check_is_full_wall(wall_normal_x: float) -> bool:
 	return not hit_top.is_empty() and not hit_bottom.is_empty()
 
 
+func check_for_ledge(dir: float) -> bool:
+	if dir == 0.0:
+		return false
+
+	var space_state = get_world_2d().direct_space_state
+	if not space_state:
+		return false
+
+	var ray_dir = Vector2(dir * ledge_forward_distance, 0)
+
+	# 1. Top Ray: Room above the ledge (Must be empty to pull up)
+	var top_origin = global_position + Vector2(0, ledge_ray_top_offset)
+	var top_target = top_origin + ray_dir
+	var query_top = PhysicsRayQueryParameters2D.create(top_origin, top_target)
+	query_top.exclude = [get_rid()]
+	query_top.collision_mask = collision_mask
+	var hit_top = space_state.intersect_ray(query_top)
+
+	# 2. Bottom Ray: The ledge itself (Must hit a wall)
+	var bottom_origin = global_position + Vector2(0, ledge_ray_bottom_offset)
+	var bottom_target = bottom_origin + ray_dir
+	var query_bottom = PhysicsRayQueryParameters2D.create(bottom_origin, bottom_target)
+	query_bottom.exclude = [get_rid()]
+	query_bottom.collision_mask = collision_mask
+	var hit_bottom = space_state.intersect_ray(query_bottom)
+
+	# If top hits something or bottom misses, it's not a valid ledge
+	if not hit_top.is_empty() or hit_bottom.is_empty():
+		return false
+
+	# 3. Hazard Check: Cast downwards precisely where the character will land
+	var hazard_check_origin = top_target
+	var hazard_check_target = hazard_check_origin + Vector2(0, abs(ledge_ray_top_offset - ledge_ray_bottom_offset) + 5.0)
+	
+	var query_hazard = PhysicsRayQueryParameters2D.create(hazard_check_origin, hazard_check_target)
+	query_hazard.exclude = [get_rid()]
+	query_hazard.collision_mask = collision_mask
+	var hit_hazard = space_state.intersect_ray(query_hazard)
+
+	# Detect hazards strictly using the existing tile data logic
+	if is_ray_hit_hazard(hit_bottom) or is_ray_hit_hazard(hit_hazard):
+		return false
+
+	return true
+
+
 func play_sfx(sound, min_pitch = 0.94, max_pitch = 1.06): 
 	if not audio_player or not sound: 
 		return 
@@ -618,12 +708,29 @@ func check_saw_collision():
 					return 
 
 
+func check_squish_collision() -> void:
+	var count = get_slide_collision_count()
+	if count < 2:
+		return
+
+	for i in range(count):
+		var col_a = get_slide_collision(i)
+		for j in range(i + 1, count):
+			var col_b = get_slide_collision(j)
+			
+			# If collision normals oppose each other (crush force), trigger death
+			if col_a.get_normal().dot(col_b.get_normal()) < -0.7:
+				die()
+				return
+
+
 func die(): 
 	if is_dead: 
 		return 
 	
 	is_dead = true 
 	is_equipping = false
+	is_ledge_vaulting = false
 	velocity = Vector2.ZERO 
 	
 	if landing_particles:

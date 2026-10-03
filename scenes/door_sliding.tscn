@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://doiuxjvardfc5"]
 
-[ext_resource type="Script" path="res://scripts/door_sliding.gd" id="1_inqvq"]
+[ext_resource type="Script" path="res://scripts/movement and obstacles/door_sliding.gd" id="1_inqvq"]
 [ext_resource type="Texture2D" uid="uid://c2e3jcaltp65s" path="res://assets/textures/door_sliding.png" id="2_5vqm6"]
-[ext_resource type="AudioStream" uid="uid://ddtlllpub7u1b" path="res://assets/sounds/door_open.mp3" id="3_i2lvd"]
+[ext_resource type="AudioStream" uid="uid://ddtlllpub7u1b" path="res://assets/sounds/metal_door_sliding.mp3" id="3_u4eqt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sy7pr"]
 size = Vector2(14, 32)
@@ -19,4 +19,4 @@ texture = ExtResource("2_5vqm6")
 shape = SubResource("RectangleShape2D_sy7pr")
 
 [node name="Door_sound" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("3_i2lvd")
+stream = ExtResource("3_u4eqt")

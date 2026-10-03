@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3 uid="uid://bdk6nioqk20ba"]
+
+[ext_resource type="PackedScene" uid="uid://cl72ohaiv1phw" path="res://scenes/area_template/area_template.tscn" id="1_3y3wl"]
+
+[node name="area_5" instance=ExtResource("1_3y3wl")]
+
+[node name="TileMap" parent="." index="2"]
+layer_0/tile_data = PackedInt32Array(131070, 65537, 0, 131071, 65537, 0, 65536, 65537, 0)
+
+[node name="Label" type="Label" parent="." index="5"]
+offset_left = -86.0
+offset_top = -43.0
+offset_right = 90.0
+offset_bottom = -20.0
+text = "For now, this is the end"
+
+[node name="Label2" type="Label" parent="." index="6"]
+offset_left = -83.0
+offset_top = 37.0
+offset_right = 93.0
+offset_bottom = 60.0
+text = "thanks for playing"
+
+[node name="Label3" type="Label" parent="." index="7"]
+offset_left = -34.0
+offset_top = 60.0
+offset_right = 113.0
+offset_bottom = 83.0
+text = "Created by: 5toyou"

@@ -11,6 +11,6 @@ func _on_body_entered(body):
 			GameManager.current_level_path = next_level_path
 			GameManager.save_game()
 			
-			get_tree().call_deferred("change_scene_to_file", next_level_path)
+			SceneTransition.change_scene(next_level_path)
 		else:
 			print("Could not find next level at: ", next_level_path)

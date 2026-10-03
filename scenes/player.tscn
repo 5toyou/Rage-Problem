@@ -1,4 +1,4 @@
-[gd_scene load_steps=60 format=3 uid="uid://x84huvg4tyj8"]
+[gd_scene load_steps=62 format=3 uid="uid://x84huvg4tyj8"]
 
 [ext_resource type="Script" path="res://scripts/movement and obstacles/movement.gd" id="1_4bmf1"]
 [ext_resource type="AudioStream" uid="uid://b3fjsj1284btj" path="res://assets/sounds/walk/walk_1.mp3" id="2_npdwe"]
@@ -104,6 +104,14 @@ region = Rect2(64, 0, 64, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_kw4um"]
 atlas = ExtResource("11_bt11c")
 region = Rect2(0, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a7xji"]
+atlas = ExtResource("11_bt11c")
+region = Rect2(256, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a4hti"]
+atlas = ExtResource("11_bt11c")
+region = Rect2(320, 192, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a3l3x"]
 atlas = ExtResource("11_bt11c")
@@ -252,6 +260,17 @@ animations = [{
 "loop": true,
 "name": &"jump",
 "speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a7xji")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a4hti")
+}],
+"loop": false,
+"name": &"ledge climb",
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -472,14 +491,20 @@ initial_velocity_max = 50.0
 gravity = Vector3(0, 50, 0)
 scale_min = 0.5
 
-[node name="CharacterBody2D" type="CharacterBody2D" groups=["player"]]
+[node name="CharacterBody2D" type="CharacterBody2D" node_paths=PackedStringArray("landing_particles", "wall_slide_particles") groups=["player"]]
 z_index = 1
 script = ExtResource("1_4bmf1")
+ledge_ray_top_offset = -10.0
+ledge_forward_distance = 10.0
+ledge_vault_boost_y = -225.0
+ledge_vault_boost_x = 300.0
 climb_speed = 1000.0
 climb_acceleration = 200.0
 climb_vault_velocity_y = -200.0
 climb_vault_velocity_x = 150.0
 climb_detect_distance = 15.0
+landing_particles = NodePath("landing_particles")
+wall_slide_particles = NodePath("wall_slide_particles")
 walk_sounds = Array[AudioStream]([ExtResource("2_npdwe"), ExtResource("3_6ivfa"), ExtResource("4_chykp")])
 jump_sounds = Array[AudioStream]([ExtResource("5_yo5bp"), ExtResource("6_pb55l"), ExtResource("7_uc41r")])
 wall_slide_sound = ExtResource("8_vgtnp")
@@ -499,7 +524,6 @@ shape = SubResource("RectangleShape2D_h7vl3")
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_4vant")
 animation = &"idle"
-frame_progress = 0.430372
 
 [node name="chainsaw_pivot" type="Node2D" parent="."]
 
@@ -513,14 +537,15 @@ frame_progress = 0.18194
 
 [node name="spark_particles" type="GPUParticles2D" parent="chainsaw_pivot/chainsaw"]
 position = Vector2(9.8995, -1.4142)
+emitting = false
 amount = 30
 process_material = SubResource("ParticleProcessMaterial_jigh1")
 texture = ExtResource("13_7doaj")
 speed_scale = 1.5
 
 [node name="xxspark_particles" type="GPUParticles2D" parent="chainsaw_pivot/chainsaw"]
-visible = false
 position = Vector2(9.8995, -7.07106)
+emitting = false
 amount = 30
 process_material = SubResource("ParticleProcessMaterial_8ac3u")
 speed_scale = 1.5
@@ -545,5 +570,6 @@ explosiveness = 1.0
 
 [node name="wall_slide_particles" type="GPUParticles2D" parent="."]
 position = Vector2(0, 14)
+emitting = false
 process_material = SubResource("ParticleProcessMaterial_lxpr4")
 texture = ExtResource("13_7doaj")

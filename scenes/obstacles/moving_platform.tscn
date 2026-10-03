@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://dunnl4ufokcnl"]
+
+[ext_resource type="Script" path="res://scripts/movement and obstacles/moving_platform.gd" id="1_ukst0"]
+[ext_resource type="Texture2D" uid="uid://bk4ci7gvntllx" path="res://assets/textures/platform.png" id="2_t0mcm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yhf6q"]
+size = Vector2(32, 16)
+
+[node name="moving_platform" type="Node2D"]
+script = ExtResource("1_ukst0")
+
+[node name="AnimatableBody2D" type="AnimatableBody2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="AnimatableBody2D"]
+texture = ExtResource("2_t0mcm")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AnimatableBody2D"]
+shape = SubResource("RectangleShape2D_yhf6q")
+
+[node name="Marker2D" type="Marker2D" parent="."]

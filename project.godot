@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Rage Problem"
-run/main_scene="res://scenes/areas/area_3.tscn"
+run/main_scene="res://scenes/areas/area_1.tscn"
 config/features=PackedStringArray("4.2", "Forward Plus")
 boot_splash/show_image=false
 config/icon="res://gameicon.svg"
@@ -20,6 +20,7 @@ config/icon="res://gameicon.svg"
 
 music_manager="*res://scenes/music_manager.tscn"
 GameManager="*res://scripts/game_manager.gd"
+SceneTransition="*res://scenes/scene_transition.tscn"
 
 [display]
 

@@ -42,6 +42,7 @@ shape = SubResource("RectangleShape2D_dst2s")
 
 [node name="PromptHUD" type="Label" parent="."]
 visible = false
+z_index = 2
 offset_top = -25.0
 offset_right = 23.0
 theme_override_font_sizes/font_size = 8

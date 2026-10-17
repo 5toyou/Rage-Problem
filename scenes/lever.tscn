@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://cwyqvjjuqjfgk"]
+[gd_scene load_steps=10 format=3 uid="uid://cwyqvjjuqjfgk"]
 
 [ext_resource type="Script" path="res://lever.gd" id="1_ad1am"]
 [ext_resource type="Texture2D" uid="uid://cpnlxwkrf01rg" path="res://assets/textures/button.png" id="2_l38rk"]
@@ -26,8 +26,17 @@ animations = [{
 "speed": 10.0
 }]
 
+[sub_resource type="Gradient" id="Gradient_4xvev"]
+colors = PackedColorArray(0.919281, 4.47616e-06, 1.15514e-06, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_yw3uo"]
+gradient = SubResource("Gradient_4xvev")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 1)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dst2s"]
-size = Vector2(22, 32)
+size = Vector2(26, 32)
 
 [node name="lever" type="Area2D"]
 collision_layer = 0
@@ -37,7 +46,13 @@ script = ExtResource("1_ad1am")
 sprite_frames = SubResource("SpriteFrames_dhbv7")
 animation = &"toggle"
 
+[node name="PointLight2D" type="PointLight2D" parent="."]
+position = Vector2(0, -8)
+color = Color(1, 0.286275, 0.223529, 1)
+texture = SubResource("GradientTexture2D_yw3uo")
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+visible = false
 shape = SubResource("RectangleShape2D_dst2s")
 
 [node name="PromptHUD" type="Label" parent="."]

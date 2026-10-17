@@ -6,6 +6,8 @@ extends Area2D
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var prompt_hud: Node = $PromptHUD # Label or Sprite2D
 @onready var lever_sound: AudioStreamPlayer2D = $Lever_sound
+# 1. Get reference to the PointLight2D node
+@onready var point_light: PointLight2D = $PointLight2D # or $AnimatedSprite2D/PointLight2D if nested
 
 var player_in_range: bool = false
 var is_activated: bool = false
@@ -32,19 +34,23 @@ func toggle_lever() -> void:
 	if is_activated and is_one_time_use:
 		_show_prompt(false)
 	
-	# 1. Play non-looping animation forward or backward
+	# 2. Toggle the light state when activated
+	if point_light:
+		point_light.enabled = not is_activated # Turns OFF when activated, ON when deactivated
+	
+	# Play non-looping animation forward or backward
 	if animated_sprite:
 		if is_activated:
 			animated_sprite.play("toggle")
 		else:
 			animated_sprite.play_backwards("toggle")
 	
-	# 2. Play lever sound and wait for it to finish before opening the door
+	# Play lever sound and wait for it to finish before opening the door
 	if lever_sound:
 		lever_sound.play()
 		await lever_sound.finished
 	
-	# 3. Trigger target door and play door sound sequentially
+	# Trigger target door and play door sound sequentially
 	if target_door:
 		if is_activated:
 			target_door.open()

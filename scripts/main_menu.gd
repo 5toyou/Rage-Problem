@@ -7,11 +7,12 @@ extends Control
 @onready var continue_button: Button = $CenterContainer/VBoxContainer/Continue
 
 func _ready() -> void:
-	music_manager.stop_game_music()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	music_manager.stop_immediately()
+	#music_manager.play_music("Menu1")
 	center_container.show()
 	settings_menu.hide()
 	
-	# Optional: Disable or hide the Continue button if no save file exists
 	if not GameManager.has_save():
 		if continue_button:
 			continue_button.disabled = true
@@ -22,19 +23,24 @@ func _unhandled_input(event):
 			settings_menu.hide()
 
 func _on_settings_pressed() -> void:
+	$Click.play()
 	settings_menu.show()
 
 func _on_settings_back() -> void:
+	$Click.play()
 	settings_menu.hide()
 
 func _on_continue_pressed() -> void:
+	$Click.play()
 	# Try loading the saved game
 	if GameManager.load_game() and ResourceLoader.exists(GameManager.current_level_path):
 		get_tree().change_scene_to_file(GameManager.current_level_path)
 	else:
 		print("No valid save file found!")
+	
 
 func _on_new_game_pressed() -> void:
+	$Click.play()
 	var starting_level = "res://scenes/areas/area_1.tscn"
 	
 	# Set up the new game data and save it
@@ -44,4 +50,21 @@ func _on_new_game_pressed() -> void:
 	get_tree().change_scene_to_file(starting_level)
 
 func _on_quit_pressed() -> void:
+	$Click.play()
 	get_tree().quit()
+
+
+func _on_continue_mouse_entered():
+	$Hover.play()
+
+
+func _on_new_game_mouse_entered():
+	$Hover.play()
+
+
+func _on_settings_mouse_entered():
+	$Hover.play()
+
+
+func _on_quit_mouse_entered():
+	$Hover.play()

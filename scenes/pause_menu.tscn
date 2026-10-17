@@ -1,9 +1,12 @@
-[gd_scene load_steps=3 format=3 uid="uid://cfs5e3l65wuea"]
+[gd_scene load_steps=5 format=3 uid="uid://cfs5e3l65wuea"]
 
 [ext_resource type="Script" path="res://Pause_menu.gd" id="1_nhscu"]
 [ext_resource type="PackedScene" uid="uid://uoj4112ov4id" path="res://scenes/settings_menu.tscn" id="2_w6p70"]
+[ext_resource type="AudioStream" uid="uid://cky1dc48bpffn" path="res://assets/sounds/UI_click.mp3" id="3_dowb5"]
+[ext_resource type="AudioStream" uid="uid://b8mgeoywc1o6d" path="res://assets/sounds/UI_hover.mp3" id="4_7bwef"]
 
 [node name="Pause_menu" type="CanvasLayer"]
+layer = 10
 script = ExtResource("1_nhscu")
 
 [node name="ColorRect" type="ColorRect" parent="."]
@@ -77,3 +80,18 @@ text = "No"
 
 [node name="Settings_menu" parent="." instance=ExtResource("2_w6p70")]
 visible = false
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_dowb5")
+bus = &"Sound"
+
+[node name="Hover" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_7bwef")
+bus = &"Sound"
+
+[connection signal="mouse_entered" from="VBoxContainer/Resume" to="." method="_on_resume_mouse_entered"]
+[connection signal="mouse_entered" from="VBoxContainer/Settings" to="." method="_on_settings_mouse_entered"]
+[connection signal="mouse_entered" from="VBoxContainer/Main_menu" to="." method="_on_main_menu_mouse_entered"]
+[connection signal="mouse_entered" from="VBoxContainer/Quit" to="." method="_on_quit_mouse_entered"]
+[connection signal="mouse_entered" from="check_popup/Quit_check/Yes" to="." method="_on_yes_mouse_entered"]
+[connection signal="mouse_entered" from="check_popup/Quit_check/No" to="." method="_on_no_mouse_entered"]

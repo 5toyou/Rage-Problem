@@ -1,15 +1,16 @@
-[gd_scene load_steps=5 format=3 uid="uid://dlfyd1ncsg4jq"]
+[gd_scene load_steps=6 format=3 uid="uid://dlfyd1ncsg4jq"]
 
 [ext_resource type="Script" path="res://scripts/music_manager.gd" id="2_60i4y"]
-[ext_resource type="AudioStream" uid="uid://23vfbeq7bvq3" path="res://assets/music/soundtrack_2_unfinished.mp3" id="2_ph8f5"]
-[ext_resource type="AudioStream" uid="uid://bn62idhhu3lcl" path="res://assets/music/soundtrack_3.mp3" id="3_l33i2"]
-[ext_resource type="AudioStream" uid="uid://lxy74f7wdyxl" path="res://assets/music/soundtrack_3_var.mp3" id="4_kbrx7"]
+[ext_resource type="AudioStream" uid="uid://cpgxpedcuol0j" path="res://assets/music/Ambient2.mp3" id="3_05v1b"]
+[ext_resource type="AudioStream" uid="uid://b0n210bv8qk7d" path="res://assets/music/Ambient1.mp3" id="4_hhtte"]
+[ext_resource type="AudioStream" uid="uid://81umjmf2mex5" path="res://assets/music/Ambient3.mp3" id="4_mb3uu"]
+[ext_resource type="AudioStream" uid="uid://b36aav36s4iwo" path="res://assets/music/Menu1.mp3" id="5_c4eho"]
 
 [node name="music_manager" type="AudioStreamPlayer"]
+volume_db = -10.0
 bus = &"Music"
 script = ExtResource("2_60i4y")
-tracks = {
-"main_menu": ExtResource("2_ph8f5"),
-"soundtrack_3": ExtResource("3_l33i2"),
-"soundtrack_3_var": ExtResource("4_kbrx7")
-}
+music_files = Array[AudioStream]([ExtResource("4_hhtte"), ExtResource("3_05v1b"), ExtResource("4_mb3uu"), ExtResource("5_c4eho")])
+music_folder = "res://assets/music"
+min_silence_delay = 30.0
+max_silence_delay = 60.0

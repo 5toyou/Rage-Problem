@@ -87,6 +87,7 @@ func _on_music_changed(value: float) -> void:
 		AudioServer.set_bus_volume_db(music_bus_idx, linear_to_db(value))
 
 func _on_sfx_changed(value: float) -> void:
+	$Hover.play()
 	if sfx_bus_idx != -1:
 		AudioServer.set_bus_volume_db(sfx_bus_idx, linear_to_db(value))
 

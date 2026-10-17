@@ -18,6 +18,9 @@ extends CanvasLayer
 @onready var no_button: Button = $check_popup/Quit_check/No
 
 func _ready() -> void:
+	# Ensure this CanvasLayer always runs even when the game is paused
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	
 	check_popup.hide()
 	if settings_menu:
 		settings_menu.hide()
@@ -36,17 +39,25 @@ func _ready() -> void:
 	yes_button.pressed.connect(_on_yes_pressed)
 	no_button.pressed.connect(_on_no_pressed)
 	
-	# Connect to back signal from Settings_menu if present
+	# Connect back signal from Settings
 	if settings_menu and settings_menu.has_signal("back_pressed"):
 		settings_menu.back_pressed.connect(_on_settings_back)
 
 func toggle_menu() -> void:
+	if $Click:
+		$Click.play()
+		
 	visible = !visible
-	# Freeze/unfreeze player movement without pausing physics tree
-	get_tree().call_group("player", "set_active", !visible)
+	get_tree().paused = visible
 	
-	# Reset views on open/close
-	if not visible:
+	if visible:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		
+		# Snap mouse cursor to the exact center of the game window
+		var center_pos = get_viewport().get_visible_rect().size / 2.0
+		get_viewport().warp_mouse(center_pos)
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 		check_popup.hide()
 		if settings_menu:
 			settings_menu.hide()
@@ -54,6 +65,7 @@ func toggle_menu() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
 		if check_popup.visible:
 			_on_no_pressed()
 		elif settings_menu and settings_menu.visible:
@@ -65,24 +77,68 @@ func _on_resume_pressed() -> void:
 	toggle_menu()
 
 func _on_settings_pressed() -> void:
+	if $Click:
+		$Click.play()
 	main_buttons.hide()
 	settings_menu.show()
 
 func _on_settings_back() -> void:
+	if $Click:
+		$Click.play()
 	if settings_menu:
 		settings_menu.hide()
 	main_buttons.show()
 
 func _on_main_menu_pressed() -> void:
+	if $Click:
+		$Click.play()
+	
+	# Unpause tree and show cursor when exiting to Main Menu
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	
+	if music_manager and music_manager.has_method("stop_immediately"):
+		music_manager.stop_immediately()
+		
 	get_tree().change_scene_to_file(main_menu_scene)
 
 func _on_quit_pressed() -> void:
+	if $Click:
+		$Click.play()
 	main_buttons.hide()
 	check_popup.show()
 
 func _on_yes_pressed() -> void:
+	if $Click:
+		$Click.play()
 	get_tree().quit()
 
 func _on_no_pressed() -> void:
+	if $Click:
+		$Click.play()
 	check_popup.hide()
-	main_buttons.show()
+	main_buttons.show()   
+
+func _on_resume_mouse_entered():
+	if $Hover:
+		$Hover.play()
+
+func _on_settings_mouse_entered():
+	if $Hover:
+		$Hover.play()
+
+func _on_main_menu_mouse_entered():
+	if $Hover:
+		$Hover.play()
+
+func _on_quit_mouse_entered():
+	if $Hover:
+		$Hover.play()
+
+func _on_yes_mouse_entered():
+	if $Hover:
+		$Hover.play()
+
+func _on_no_mouse_entered():
+	if $Hover:
+		$Hover.play()

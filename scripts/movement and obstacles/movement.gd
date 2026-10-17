@@ -15,7 +15,7 @@ const wall_jump_velocity_y = -250.0
 const wall_jump_lock_time = 0.05 
 const wall_coyote_time = 0.1      
 
-# Ledge Assist / Mantle Parameters (Increased values for a fast, snappy vault)
+# Ledge Assist / Mantle Parameters
 @export var ledge_ray_top_offset: float = -20.0   
 @export var ledge_ray_bottom_offset: float = -4.0 
 @export var ledge_forward_distance: float = 12.0  
@@ -99,6 +99,9 @@ func _ready():
 	must_release_jump_to_climb = false
 	is_ledge_vaulting = false
 	
+	# Set mouse mode to hidden only when actively playing in-game
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	
 	slide_audio_player = AudioStreamPlayer2D.new() 
 	slide_audio_player.bus = "Sound" 
 	add_child(slide_audio_player)
@@ -134,6 +137,9 @@ func _ready():
 
 
 func _exit_tree() -> void:
+	# Always make cursor visible again when leaving the gameplay scene
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	
 	if is_climb_mode:
 		is_climb_mode = false
 		is_climbing = false
@@ -167,6 +173,16 @@ func _unhandled_input(event):
 				must_release_jump_to_climb = false
 				
 				climb_mode_changed.emit(false)
+
+
+func _process(_delta):
+	# Show cursor when paused or dead; hide cursor only while active in gameplay
+	if get_tree().paused or is_dead:
+		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		if Input.mouse_mode != Input.MOUSE_MODE_HIDDEN:
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 
 func handle_chainsaw_idle_sound():
@@ -330,7 +346,6 @@ func _physics_process(delta):
 				velocity.y = wall_jump_velocity_y
 				wall_jump_lock_timer = wall_jump_lock_time
 				
-				# Strip sprint status so sprinting cannot affect wall jump trajectory
 				was_running_on_jump = false 
 				
 				last_wall_normal = jump_wall
@@ -351,7 +366,6 @@ func _physics_process(delta):
 			was_running_on_jump = shift_pressed 
 			is_running = shift_pressed 
 		elif is_wall_sliding or on_wall:
-			# Prevent wall contact from priming or executing sprint
 			is_running = false
 		else: 
 			is_running = shift_pressed and was_running_on_jump 
@@ -372,7 +386,7 @@ func _physics_process(delta):
 			else: 
 				velocity.x = move_toward(velocity.x, 0, air_deceleration * delta) 
 
-	# 5. Ledge Vault Assist (Fast mantle trigger)
+	# 5. Ledge Vault Assist
 	if not is_climb_mode and not on_floor and direction != 0 and not is_ledge_vaulting:
 		if velocity.y > -50.0:
 			if check_for_ledge(direction):
@@ -417,8 +431,6 @@ func _physics_process(delta):
 		chainsaw_pivot.scale.x = facing_dir
 
 	# 8. ANIMATIONS, CHAINSAW & DYNAMIC SPARK COLOR
-	
-	# Release vault lock when landed, attached to wall, or when animation finishes
 	if is_ledge_vaulting:
 		var anim_done = false
 		if animated_sprite.animation != "ledge climb" or not animated_sprite.is_playing():
@@ -437,7 +449,7 @@ func _physics_process(delta):
 	if is_equipping:
 		pass
 	elif is_ledge_vaulting:
-		pass # Lock animation state so jump/fall animations don't override the vault
+		pass 
 	elif is_climb_mode:
 		if chainsaw and chainsaw.has_method("play"):
 			if chainsaw.sprite_frames and chainsaw.sprite_frames.has_animation("chainteeth_idle"):
@@ -545,7 +557,6 @@ func is_ray_hit_hazard(hit: Dictionary) -> bool:
 	if not is_instance_valid(collider):
 		return false
 		
-	var tile_data: TileData = null
 	if collider is TileMap:
 		var rid = hit.get("rid", RID())
 		var tile_coords = collider.get_coords_for_body_rid(rid)
@@ -630,7 +641,6 @@ func check_for_ledge(dir: float) -> bool:
 
 	var ray_dir = Vector2(dir * ledge_forward_distance, 0)
 
-	# 1. Top Ray: Room above the ledge (Must be empty to pull up)
 	var top_origin = global_position + Vector2(0, ledge_ray_top_offset)
 	var top_target = top_origin + ray_dir
 	var query_top = PhysicsRayQueryParameters2D.create(top_origin, top_target)
@@ -638,7 +648,6 @@ func check_for_ledge(dir: float) -> bool:
 	query_top.collision_mask = collision_mask
 	var hit_top = space_state.intersect_ray(query_top)
 
-	# 2. Bottom Ray: The ledge itself (Must hit a wall)
 	var bottom_origin = global_position + Vector2(0, ledge_ray_bottom_offset)
 	var bottom_target = bottom_origin + ray_dir
 	var query_bottom = PhysicsRayQueryParameters2D.create(bottom_origin, bottom_target)
@@ -646,11 +655,9 @@ func check_for_ledge(dir: float) -> bool:
 	query_bottom.collision_mask = collision_mask
 	var hit_bottom = space_state.intersect_ray(query_bottom)
 
-	# If top hits something or bottom misses, it's not a valid ledge
 	if not hit_top.is_empty() or hit_bottom.is_empty():
 		return false
 
-	# 3. Hazard Check: Cast downwards precisely where the character will land
 	var hazard_check_origin = top_target
 	var hazard_check_target = hazard_check_origin + Vector2(0, abs(ledge_ray_top_offset - ledge_ray_bottom_offset) + 5.0)
 	
@@ -659,7 +666,6 @@ func check_for_ledge(dir: float) -> bool:
 	query_hazard.collision_mask = collision_mask
 	var hit_hazard = space_state.intersect_ray(query_hazard)
 
-	# Detect hazards strictly using the existing tile data logic
 	if is_ray_hit_hazard(hit_bottom) or is_ray_hit_hazard(hit_hazard):
 		return false
 
@@ -718,7 +724,6 @@ func check_squish_collision() -> void:
 		for j in range(i + 1, count):
 			var col_b = get_slide_collision(j)
 			
-			# If collision normals oppose each other (crush force), trigger death
 			if col_a.get_normal().dot(col_b.get_normal()) < -0.7:
 				die()
 				return
@@ -732,6 +737,8 @@ func die():
 	is_equipping = false
 	is_ledge_vaulting = false
 	velocity = Vector2.ZERO 
+	
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	
 	if landing_particles:
 		landing_particles.emitting = false

@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3 uid="uid://b3jxgm8c4murv"]
+
+[ext_resource type="Script" path="res://note_ui.gd" id="1_vpqsh"]
+[ext_resource type="Texture2D" uid="uid://d24r6gd7krgbr" path="res://assets/textures/note_ui.png" id="2_nj2ne"]
+
+[node name="noteUI" type="CanvasLayer"]
+script = ExtResource("1_vpqsh")
+
+[node name="PanelContainer" type="PanelContainer" parent="."]
+anchors_preset = -1
+anchor_left = 0.305
+anchor_top = 0.049
+anchor_right = 0.695
+anchor_bottom = 0.951
+offset_left = -0.200012
+offset_top = -0.140001
+offset_right = 0.199951
+offset_bottom = 0.139984
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="PanelContainer"]
+texture = ExtResource("2_nj2ne")
+centered = false
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer"]
+layout_mode = 2
+size_flags_vertical = 8
+text = "\"Escape\" to close"

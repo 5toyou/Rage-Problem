@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Pause_menu.gd" id="1_nhscu"]
 [ext_resource type="PackedScene" uid="uid://uoj4112ov4id" path="res://scenes/settings_menu.tscn" id="2_w6p70"]
-[ext_resource type="AudioStream" uid="uid://cky1dc48bpffn" path="res://assets/sounds/UI_click.mp3" id="3_dowb5"]
-[ext_resource type="AudioStream" uid="uid://b8mgeoywc1o6d" path="res://assets/sounds/UI_hover.mp3" id="4_7bwef"]
+[ext_resource type="AudioStream" uid="uid://cky1dc48bpffn" path="res://assets/sounds/UI/UI_click.mp3" id="3_0txor"]
+[ext_resource type="AudioStream" uid="uid://b8mgeoywc1o6d" path="res://assets/sounds/UI/UI_hover.mp3" id="4_5c7ug"]
 
 [node name="Pause_menu" type="CanvasLayer"]
 layer = 10
@@ -82,11 +82,11 @@ text = "No"
 visible = false
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3_dowb5")
+stream = ExtResource("3_0txor")
 bus = &"Sound"
 
 [node name="Hover" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("4_7bwef")
+stream = ExtResource("4_5c7ug")
 bus = &"Sound"
 
 [connection signal="mouse_entered" from="VBoxContainer/Resume" to="." method="_on_resume_mouse_entered"]

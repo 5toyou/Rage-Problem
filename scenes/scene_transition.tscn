@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://6cxuprlyqo5o"]
 
 [ext_resource type="Script" path="res://scripts/scene_transition.gd" id="1_8h21l"]
-[ext_resource type="AudioStream" uid="uid://cxlw7mky16dcu" path="res://assets/sounds/door_open-close.mp3" id="2_ifstk"]
+[ext_resource type="AudioStream" uid="uid://cxlw7mky16dcu" path="res://assets/sounds/doors and levers/door_open-close.mp3" id="2_ifstk"]
 
 [node name="scene_transition" type="CanvasLayer"]
 script = ExtResource("1_8h21l")

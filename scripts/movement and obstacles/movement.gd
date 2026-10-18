@@ -9,6 +9,10 @@ const jump_velocity = -320.0
 const jump_cutoff = 0.8 
 const wall_slide_speed = 55.0 
 
+# Ground Acceleration & Deceleration (Base Traction)
+const default_ground_accel = 1200.0
+const default_ground_decel = 1600.0
+
 # Wall jump parameters 
 const wall_jump_velocity_x = 200.0 
 const wall_jump_velocity_y = -250.0 
@@ -37,11 +41,28 @@ const jump_buffer_time = 0.12
 @export var landing_particles: GPUParticles2D
 @export var wall_slide_particles: GPUParticles2D
 
-# Sound FX 
-@export var walk_sounds: Array[AudioStream] = [] 
-@export var jump_sounds: Array[AudioStream] = [] 
-@export var land_sounds: Array[AudioStream] = [] 
-@export var wall_slide_sound: AudioStream 
+
+@export var walk_sounds_db: Dictionary = {
+	"default": [],
+	"snow": []
+}
+
+@export var jump_sounds_db: Dictionary = {
+	"default": [],
+	"snow": []
+}
+
+@export var land_sounds_db: Dictionary = {
+	"default": [],
+	"snow": []
+}
+
+@export var wall_slide_sounds_db: Dictionary = {
+	"default": null,
+	"snow": null
+}
+
+# Fallback Sound FX 
 @export var chainsaw_equip_sound: AudioStream
 @export var chainsaw_idle_sound: AudioStream
 @export var death_sound: AudioStream 
@@ -85,7 +106,7 @@ var jump_buffer_timer = 0.0
 var wall_jump_lock_timer = 0.0
 var wall_coyote_timer = 0.0
 var footstep_timer = 0.0 
-var air_time = 0.0            
+var air_time = 0.0             
 var just_spawned = true        
 
 signal climb_mode_changed(is_climbing: bool)
@@ -99,7 +120,6 @@ func _ready():
 	must_release_jump_to_climb = false
 	is_ledge_vaulting = false
 	
-	# Set mouse mode to hidden only when actively playing in-game
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	
 	slide_audio_player = AudioStreamPlayer2D.new() 
@@ -137,7 +157,6 @@ func _ready():
 
 
 func _exit_tree() -> void:
-	# Always make cursor visible again when leaving the gameplay scene
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	
 	if is_climb_mode:
@@ -176,7 +195,6 @@ func _unhandled_input(event):
 
 
 func _process(_delta):
-	# Show cursor when paused or dead; hide cursor only while active in gameplay
 	if get_tree().paused or is_dead:
 		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -270,7 +288,7 @@ func _physics_process(delta):
 	else:
 		is_climbing = false
 
-	# 1. Gravity, Timers & Landing
+	# 1. Gravity, Timers & Material-Based Landing
 	if on_floor: 
 		if just_spawned:
 			just_spawned = false
@@ -281,7 +299,9 @@ func _physics_process(delta):
 				if floor_color is Color:
 					landing_particles.modulate = floor_color
 				landing_particles.restart()
-			var sfx_to_play = land_sounds if not land_sounds.is_empty() else jump_sounds
+				
+			var floor_mat = get_surface_material_from_ray(global_position, global_position + Vector2(0, 16.0))
+			var sfx_to_play = land_sounds_db.get(floor_mat, land_sounds_db.get("default", jump_sounds_db.get(floor_mat, [])))
 			play_sfx(sfx_to_play, 0.85, 0.98)
 
 		air_time = 0.0
@@ -329,13 +349,17 @@ func _physics_process(delta):
 		else:
 			wall_slide_particles.emitting = false
 
-	# 3. Jump & Wall Jump
+	# 3. Jump & Material-Based Jump Sounds
 	if not is_climb_mode:
 		if jump_buffer_timer > 0.0 and (on_floor or coyote_timer > 0.0):
 			velocity.y = jump_velocity
 			coyote_timer = 0.0
 			jump_buffer_timer = 0.0
-			play_sfx(jump_sounds)
+			
+			var floor_mat = get_surface_material_from_ray(global_position, global_position + Vector2(0, 16.0))
+			var jump_sfx = jump_sounds_db.get(floor_mat, jump_sounds_db.get("default", []))
+			play_sfx(jump_sfx)
+			
 		elif Input.is_action_just_pressed("jump") and wall_coyote_timer > 0.0 and velocity.y >= -25.0:
 			var jump_wall = wall_normal if wall_normal != 0.0 else slide_wall_normal
 			if jump_wall == 0.0:
@@ -352,12 +376,16 @@ func _physics_process(delta):
 				is_wall_sliding = false
 				wall_coyote_timer = 0.0
 				jump_buffer_timer = 0.0
-				play_sfx(jump_sounds)
+				
+				var wall_ray_dir = Vector2(-jump_wall * (climb_detect_distance + 8.0), 0)
+				var wall_mat = get_surface_material_from_ray(global_position, global_position + wall_ray_dir)
+				var jump_sfx = jump_sounds_db.get(wall_mat, jump_sounds_db.get("default", []))
+				play_sfx(jump_sfx)
 
 	if can_control and not is_climb_mode and Input.is_action_just_released("jump") and velocity.y < 0:
 		velocity.y *= jump_cutoff
 
-	# 4. Horizontal Speed & Sprinting
+	# 4. Horizontal Speed, Sprinting & Tile Friction
 	var shift_pressed = Input.is_action_pressed("run") if can_control else false 
 	var is_running = false 
 
@@ -373,10 +401,15 @@ func _physics_process(delta):
 	var current_speed = sprint_speed if is_running else speed 
 
 	if on_floor: 
-		if direction: 
-			velocity.x = direction * current_speed 
+		# Sample friction multiplier from ground tiles beneath feet
+		var tile_friction = get_ground_friction()
+		var accel = default_ground_accel * tile_friction
+		var decel = default_ground_decel * tile_friction
+
+		if direction != 0: 
+			velocity.x = move_toward(velocity.x, direction * current_speed, accel * delta) 
 		else: 
-			velocity.x = 0 
+			velocity.x = move_toward(velocity.x, 0.0, decel * delta) 
 	elif is_wall_sliding or is_climbing:
 		pass 
 	else: 
@@ -410,11 +443,13 @@ func _physics_process(delta):
 	if is_dead: 
 		return 
 
-	# 6. Footstep Sound Logic 
+	# 6. Material-Based Footstep Sound Logic 
 	if on_floor and direction != 0 and abs(get_real_velocity().x) > 5.0: 
 		footstep_timer -= delta 
 		if footstep_timer <= 0.0: 
-			play_sfx(walk_sounds, 0.92, 1.08) 
+			var floor_mat = get_surface_material_from_ray(global_position, global_position + Vector2(0, 16.0))
+			var walk_sfx = walk_sounds_db.get(floor_mat, walk_sounds_db.get("default", []))
+			play_sfx(walk_sfx, 0.92, 1.08) 
 			footstep_timer = step_interval_run if is_running else step_interval_walk 
 	else: 
 		footstep_timer = 0.0 
@@ -495,6 +530,90 @@ func _physics_process(delta):
 				animated_sprite.play("jump") 
 			else: 
 				animated_sprite.play("fall")
+
+
+# --- HELPER FUNCTION: DETECTS SURFACE MATERIAL TYPE FROM TILE CUSTOM DATA ---
+func get_surface_material_from_ray(origin: Vector2, target: Vector2) -> String:
+	var space_state = get_world_2d().direct_space_state
+	if not space_state:
+		return "default"
+
+	var query = PhysicsRayQueryParameters2D.create(origin, target)
+	query.exclude = [get_rid()]
+	query.collision_mask = collision_mask
+
+	var hit = space_state.intersect_ray(query)
+	if hit.is_empty():
+		return "default"
+
+	var collider = hit.get("collider")
+	if not is_instance_valid(collider):
+		return "default"
+
+	if collider is TileMap:
+		var rid = hit.get("rid", RID())
+		var tile_coords = collider.get_coords_for_body_rid(rid)
+		if tile_coords != Vector2i(-1, -1):
+			for layer in range(collider.get_layers_count() - 1, -1, -1):
+				var data = collider.get_cell_tile_data(layer, tile_coords)
+				if data:
+					var mat_val = data.get_custom_data("material_type")
+					if mat_val is String and mat_val != "":
+						return mat_val
+
+	elif collider.has_method("local_to_map") and collider.has_method("get_cell_tile_data"):
+		var hit_pos = hit.get("position", Vector2.ZERO)
+		var tile_coords = collider.local_to_map(collider.to_local(hit_pos))
+		var data = collider.get_cell_tile_data(tile_coords)
+		if data:
+			var mat_val = data.get_custom_data("material_type")
+			if mat_val is String and mat_val != "":
+				return mat_val
+
+	return "default"
+
+
+# --- HELPER FUNCTION: SAMPLES TILE FRICTION FROM FEET ---
+func get_ground_friction() -> float:
+	var space_state = get_world_2d().direct_space_state
+	if not space_state:
+		return 1.0
+
+	var origin = global_position
+	var target = global_position + Vector2(0, 16.0)
+	var query = PhysicsRayQueryParameters2D.create(origin, target)
+	query.exclude = [get_rid()]
+	query.collision_mask = collision_mask
+
+	var hit = space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 1.0
+
+	var collider = hit.get("collider")
+	if not is_instance_valid(collider):
+		return 1.0
+
+	if collider is TileMap:
+		var rid = hit.get("rid", RID())
+		var tile_coords = collider.get_coords_for_body_rid(rid)
+		if tile_coords != Vector2i(-1, -1):
+			for layer in range(collider.get_layers_count() - 1, -1, -1):
+				var data = collider.get_cell_tile_data(layer, tile_coords)
+				if data:
+					var friction_val = data.get_custom_data("friction")
+					if friction_val is float or friction_val is int:
+						return float(friction_val)
+
+	elif collider.has_method("local_to_map") and collider.has_method("get_cell_tile_data"):
+		var hit_pos = hit.get("position", Vector2.ZERO)
+		var tile_coords = collider.local_to_map(collider.to_local(hit_pos))
+		var data = collider.get_cell_tile_data(tile_coords)
+		if data:
+			var friction_val = data.get_custom_data("friction")
+			if friction_val is float or friction_val is int:
+				return float(friction_val)
+
+	return 1.0
 
 
 func get_tile_color_from_ray(origin: Vector2, target: Vector2) -> Variant:
@@ -688,12 +807,17 @@ func play_sfx(sound, min_pitch = 0.94, max_pitch = 1.06):
 
 
 func handle_wall_slide_sound(): 
-	if not wall_slide_sound: 
-		return 
+	if (is_wall_sliding or is_climbing):
+		var wall_ray_dir = Vector2(-slide_wall_normal * (climb_detect_distance + 8.0), 0)
+		var wall_mat = get_surface_material_from_ray(global_position, global_position + wall_ray_dir)
+		var current_slide_stream = wall_slide_sounds_db.get(wall_mat, wall_slide_sounds_db.get("default", null))
 
-	if (is_wall_sliding or is_climbing) and not slide_audio_player.playing: 
-		slide_audio_player.stream = wall_slide_sound 
-		slide_audio_player.play() 
+		if current_slide_stream and slide_audio_player.stream != current_slide_stream:
+			slide_audio_player.stream = current_slide_stream
+			slide_audio_player.play()
+		elif not slide_audio_player.playing and current_slide_stream:
+			slide_audio_player.stream = current_slide_stream
+			slide_audio_player.play()
 	elif not is_wall_sliding and not is_climbing and slide_audio_player.playing: 
 		slide_audio_player.stop() 
 
@@ -727,6 +851,56 @@ func check_squish_collision() -> void:
 			if col_a.get_normal().dot(col_b.get_normal()) < -0.7:
 				die()
 				return
+
+
+func pit_die() -> void:
+	if is_dead:
+		return
+	
+	is_dead = true
+	is_equipping = false
+	is_ledge_vaulting = false
+	can_move = false
+	
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	
+	# Stop active audio & particle effects
+	if landing_particles: landing_particles.emitting = false
+	if wall_slide_particles: wall_slide_particles.emitting = false
+	if spark_particles: spark_particles.emitting = false
+	if slide_audio_player and slide_audio_player.playing: slide_audio_player.stop()
+	if chainsaw_audio_player and chainsaw_audio_player.playing: chainsaw_audio_player.stop()
+	
+	play_sfx(death_sound, 0.95, 1.05)
+	
+	# 1. Freeze camera in place by moving it out of the player node onto Level Root
+	var camera = get_node_or_null("Camera2D")
+	if camera:
+		var cam_global_pos = camera.global_position
+		remove_child(camera)
+		get_tree().current_scene.add_child(camera)
+		camera.global_position = cam_global_pos
+	
+	# 2. Disable collision shapes so the player falls through floors/hazards
+	var col_shape = get_node_or_null("CollisionShape2D")
+	if col_shape:
+		col_shape.set_deferred("disabled", true)
+	
+	# 3. Apply downward plunge velocity
+	velocity.x = 0.0
+	velocity.y = max(velocity.y, 250.0)
+	
+	# 4. Process falling physics over time
+	var fall_timer = 0.0
+	while fall_timer < 1.2:
+		var delta = get_process_delta_time()
+		velocity.y += gravity * delta * 1.5
+		move_and_slide()
+		fall_timer += delta
+		await get_tree().process_frame
+	
+	# 5. Reload scene once player is off-screen
+	get_tree().reload_current_scene()
 
 
 func die(): 

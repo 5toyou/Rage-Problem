@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_jvxm0"]
 [ext_resource type="PackedScene" uid="uid://uoj4112ov4id" path="res://scenes/settings_menu.tscn" id="3_lld2n"]
-[ext_resource type="AudioStream" uid="uid://cky1dc48bpffn" path="res://assets/sounds/UI_click.mp3" id="4_byvej"]
-[ext_resource type="AudioStream" uid="uid://b8mgeoywc1o6d" path="res://assets/sounds/UI_hover.mp3" id="5_6bpuh"]
+[ext_resource type="AudioStream" uid="uid://cky1dc48bpffn" path="res://assets/sounds/UI/UI_click.mp3" id="4_byvej"]
+[ext_resource type="AudioStream" uid="uid://b8mgeoywc1o6d" path="res://assets/sounds/UI/UI_hover.mp3" id="5_6bpuh"]
 
 [sub_resource type="FontFile" id="FontFile_k4igv"]
 cache/0/16/0/ascent = 0.0

@@ -65,6 +65,16 @@ func toggle_menu() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
+		# --- NOTE UI GUARD CLAUSE ---
+		# Check if Note UI is active (via group or node search) and visible
+		var note_ui = get_tree().get_first_node_in_group("note_ui")
+		if not note_ui:
+			note_ui = get_tree().current_scene.get_node_or_null("noteUI")
+			
+		if note_ui and note_ui.visible:
+			return # Let note_ui.gd handle the escape input to close itself
+		# ----------------------------
+
 		get_viewport().set_input_as_handled()
 		if check_popup.visible:
 			_on_no_pressed()

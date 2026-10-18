@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://lever.gd" id="1_ad1am"]
 [ext_resource type="Texture2D" uid="uid://cpnlxwkrf01rg" path="res://assets/textures/button.png" id="2_l38rk"]
-[ext_resource type="AudioStream" uid="uid://bbqclanbxklbe" path="res://assets/sounds/lever_press.mp3" id="3_ow3jn"]
+[ext_resource type="AudioStream" uid="uid://bbqclanbxklbe" path="res://assets/sounds/doors and levers/lever_press.mp3" id="3_vshmw"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xjarv"]
 atlas = ExtResource("2_l38rk")
@@ -64,4 +64,4 @@ theme_override_font_sizes/font_size = 8
 text = "[ E ]"
 
 [node name="Lever_sound" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("3_ow3jn")
+stream = ExtResource("3_vshmw")

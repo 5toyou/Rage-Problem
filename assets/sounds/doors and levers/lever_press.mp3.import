@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bbqclanbxklbe"
+path="res://.godot/imported/lever_press.mp3-ab1520e7e08ca373ca4f5ba5e0d83f5a.mp3str"
+
+[deps]
+
+source_file="res://assets/sounds/doors and levers/lever_press.mp3"
+dest_files=["res://.godot/imported/lever_press.mp3-ab1520e7e08ca373ca4f5ba5e0d83f5a.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

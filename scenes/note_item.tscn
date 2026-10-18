@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3 uid="uid://mh4gopxfx5oi"]
+
+[ext_resource type="Script" path="res://scripts/note_item.gd" id="1_s6lad"]
+[ext_resource type="Texture2D" uid="uid://bdni5vjn5s3vr" path="res://assets/textures/note.png" id="2_cqp5e"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k33qh"]
+
+[node name="note_item" type="Area2D"]
+script = ExtResource("1_s6lad")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_cqp5e")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_k33qh")

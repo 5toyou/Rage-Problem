@@ -1,16 +1,13 @@
-[gd_scene load_steps=63 format=3 uid="uid://x84huvg4tyj8"]
+[gd_scene load_steps=61 format=3 uid="uid://x84huvg4tyj8"]
 
 [ext_resource type="Script" path="res://scripts/movement and obstacles/movement.gd" id="1_4bmf1"]
-[ext_resource type="AudioStream" uid="uid://b3fjsj1284btj" path="res://assets/sounds/walk/walk_1.mp3" id="2_npdwe"]
-[ext_resource type="AudioStream" uid="uid://6wtgh1v0lurf" path="res://assets/sounds/walk/walk_2.mp3" id="3_6ivfa"]
-[ext_resource type="AudioStream" uid="uid://bg1uy0bucqsdh" path="res://assets/sounds/walk/walk_3.mp3" id="4_chykp"]
-[ext_resource type="AudioStream" uid="uid://gnakd28yknqx" path="res://assets/sounds/jump/jump_1.mp3" id="5_yo5bp"]
-[ext_resource type="AudioStream" uid="uid://bbvcocj26nq73" path="res://assets/sounds/jump/jump_2.mp3" id="6_pb55l"]
-[ext_resource type="AudioStream" uid="uid://cjrxb3ge2032u" path="res://assets/sounds/jump/jump_3.mp3" id="7_uc41r"]
-[ext_resource type="AudioStream" uid="uid://dfgqsouvh3c7a" path="res://assets/sounds/sliding_1.mp3" id="8_vgtnp"]
-[ext_resource type="AudioStream" uid="uid://b16dcwjaspc56" path="res://assets/sounds/death_1.mp3" id="9_ntpi2"]
-[ext_resource type="AudioStream" uid="uid://bqhfg74nb4bu4" path="res://assets/sounds/saw/chainsaw_startup.mp3" id="9_vrsuk"]
-[ext_resource type="Texture2D" uid="uid://cfkfw3ixrxah1" path="res://assets/textures/player/hero_tileset.png" id="11_bt11c"]
+[ext_resource type="AudioStream" uid="uid://bg1uy0bucqsdh" path="res://assets/sounds/player/walk/walk_default.mp3" id="2_02by6"]
+[ext_resource type="AudioStream" uid="uid://bqhfg74nb4bu4" path="res://assets/sounds/chainsaw/chainsaw_startup.mp3" id="2_yjin3"]
+[ext_resource type="AudioStream" uid="uid://b16dcwjaspc56" path="res://assets/sounds/player/death.mp3" id="3_3yvib"]
+[ext_resource type="AudioStream" uid="uid://d00ca6bjqv8f5" path="res://assets/sounds/player/walk/walk_snow.mp3" id="3_k84bu"]
+[ext_resource type="AudioStream" uid="uid://bbvcocj26nq73" path="res://assets/sounds/player/jump/jump_snow.mp3" id="4_10oo7"]
+[ext_resource type="AudioStream" uid="uid://dcqjyr85m6w58" path="res://assets/sounds/player/land/land_snow.mp3" id="5_pr8tc"]
+[ext_resource type="AudioStream" uid="uid://dfgqsouvh3c7a" path="res://assets/sounds/player/wallslide/wallslide_snow.mp3" id="6_uftmv"]
 [ext_resource type="Texture2D" uid="uid://6uyso8oenllr" path="res://assets/textures/player/chainsaw_animations.png" id="12_qhf0h"]
 [ext_resource type="Texture2D" uid="uid://btmo7ieyqfnvd" path="res://assets/textures/player/hero_tileset_32x64.png" id="12_v1piy"]
 [ext_resource type="Texture2D" uid="uid://800sumgsjkxk" path="res://assets/textures/white_pixel.png" id="13_7doaj"]
@@ -18,16 +15,18 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h7vl3"]
 size = Vector2(8, 26)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_aelwi"]
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_gu8qq"]
-atlas = ExtResource("11_bt11c")
+atlas = SubResource("CompressedTexture2D_aelwi")
 region = Rect2(0, 576, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xcrtf"]
-atlas = ExtResource("11_bt11c")
+atlas = SubResource("CompressedTexture2D_aelwi")
 region = Rect2(64, 576, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gm03v"]
-atlas = ExtResource("11_bt11c")
+atlas = SubResource("CompressedTexture2D_aelwi")
 region = Rect2(128, 576, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_67lvx"]
@@ -506,11 +505,24 @@ climb_vault_velocity_x = 150.0
 climb_detect_distance = 15.0
 landing_particles = NodePath("landing_particles")
 wall_slide_particles = NodePath("wall_slide_particles")
-walk_sounds = Array[AudioStream]([ExtResource("2_npdwe"), ExtResource("3_6ivfa"), ExtResource("4_chykp")])
-jump_sounds = Array[AudioStream]([ExtResource("5_yo5bp"), ExtResource("6_pb55l"), ExtResource("7_uc41r")])
-wall_slide_sound = ExtResource("8_vgtnp")
-chainsaw_equip_sound = ExtResource("9_vrsuk")
-death_sound = ExtResource("9_ntpi2")
+walk_sounds_db = {
+"default": ExtResource("2_02by6"),
+"snow": ExtResource("3_k84bu")
+}
+jump_sounds_db = {
+"default": [],
+"snow": [ExtResource("4_10oo7")]
+}
+land_sounds_db = {
+"default": [],
+"snow": ExtResource("5_pr8tc")
+}
+wall_slide_sounds_db = {
+"default": null,
+"snow": ExtResource("6_uftmv")
+}
+chainsaw_equip_sound = ExtResource("2_yjin3")
+death_sound = ExtResource("3_3yvib")
 step_interval_walk = 0.5
 
 [node name="Camera2D" type="Camera2D" parent="."]

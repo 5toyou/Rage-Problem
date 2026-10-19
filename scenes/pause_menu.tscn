@@ -1,13 +1,13 @@
 [gd_scene load_steps=5 format=3 uid="uid://cfs5e3l65wuea"]
 
-[ext_resource type="Script" path="res://Pause_menu.gd" id="1_nhscu"]
+[ext_resource type="Script" path="res://scripts/Pause_menu.gd" id="1_aub7f"]
 [ext_resource type="PackedScene" uid="uid://uoj4112ov4id" path="res://scenes/settings_menu.tscn" id="2_w6p70"]
 [ext_resource type="AudioStream" uid="uid://cky1dc48bpffn" path="res://assets/sounds/UI/UI_click.mp3" id="3_0txor"]
 [ext_resource type="AudioStream" uid="uid://b8mgeoywc1o6d" path="res://assets/sounds/UI/UI_hover.mp3" id="4_5c7ug"]
 
 [node name="Pause_menu" type="CanvasLayer"]
 layer = 10
-script = ExtResource("1_nhscu")
+script = ExtResource("1_aub7f")
 
 [node name="ColorRect" type="ColorRect" parent="."]
 anchors_preset = 15

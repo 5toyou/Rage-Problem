@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" uid="uid://bbvcocj26nq73" path="res://assets/sounds/player/jump/jump_snow.mp3" id="4_10oo7"]
 [ext_resource type="AudioStream" uid="uid://dcqjyr85m6w58" path="res://assets/sounds/player/land/land_snow.mp3" id="5_pr8tc"]
 [ext_resource type="AudioStream" uid="uid://dfgqsouvh3c7a" path="res://assets/sounds/player/wallslide/wallslide_snow.mp3" id="6_uftmv"]
+[ext_resource type="Texture2D" uid="uid://cyon034i02bu1" path="res://assets/textures/snowflake_particle.png" id="10_2j10c"]
 [ext_resource type="Texture2D" uid="uid://6uyso8oenllr" path="res://assets/textures/player/chainsaw_animations.png" id="12_qhf0h"]
 [ext_resource type="Texture2D" uid="uid://btmo7ieyqfnvd" path="res://assets/textures/player/hero_tileset_32x64.png" id="12_v1piy"]
 [ext_resource type="Texture2D" uid="uid://800sumgsjkxk" path="res://assets/textures/white_pixel.png" id="13_7doaj"]
@@ -15,18 +16,16 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h7vl3"]
 size = Vector2(8, 26)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_aelwi"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_gu8qq"]
-atlas = SubResource("CompressedTexture2D_aelwi")
+[sub_resource type="AtlasTexture" id="AtlasTexture_mm4jh"]
+atlas = ExtResource("12_v1piy")
 region = Rect2(0, 576, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_xcrtf"]
-atlas = SubResource("CompressedTexture2D_aelwi")
+[sub_resource type="AtlasTexture" id="AtlasTexture_1rjsm"]
+atlas = ExtResource("12_v1piy")
 region = Rect2(64, 576, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_gm03v"]
-atlas = SubResource("CompressedTexture2D_aelwi")
+[sub_resource type="AtlasTexture" id="AtlasTexture_gjo8u"]
+atlas = ExtResource("12_v1piy")
 region = Rect2(128, 576, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_67lvx"]
@@ -156,14 +155,14 @@ region = Rect2(32, 192, 32, 64)
 [sub_resource type="SpriteFrames" id="SpriteFrames_4vant"]
 animations = [{
 "frames": [{
-"duration": 1.5,
-"texture": SubResource("AtlasTexture_gu8qq")
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mm4jh")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_xcrtf")
+"texture": SubResource("AtlasTexture_1rjsm")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_gm03v")
+"texture": SubResource("AtlasTexture_gjo8u")
 }],
 "loop": false,
 "name": &"chainsaw_equip",
@@ -528,6 +527,22 @@ step_interval_walk = 0.5
 [node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(1.6, 1.6)
 process_callback = 0
+
+[node name="snow_particles" type="CPUParticles2D" parent="Camera2D"]
+z_index = -5
+z_as_relative = false
+emitting = false
+amount = 350
+lifetime = 10.0
+fixed_fps = 60
+texture = ExtResource("10_2j10c")
+emission_shape = 3
+emission_rect_extents = Vector2(400, 250)
+direction = Vector2(-1, 0.5)
+spread = 20.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 50.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 2)

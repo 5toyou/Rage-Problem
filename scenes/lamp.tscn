@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://bbsy1dr371271"]
 
 [ext_resource type="Texture2D" uid="uid://cm2qetin8ai8e" path="res://assets/textures/lamp.png" id="1_raegp"]
-[ext_resource type="Script" path="res://lamp_flicker.gd" id="2_ovk5b"]
+[ext_resource type="Script" path="res://scripts/lamp_flicker.gd" id="2_7lmja"]
 
 [sub_resource type="Gradient" id="Gradient_l1c8q"]
 offsets = PackedFloat32Array(0.283333, 0.458333, 0.608333)
@@ -26,4 +26,4 @@ shadow_filter = 1
 shadow_filter_smooth = 3.0
 texture = SubResource("GradientTexture2D_obs73")
 texture_scale = 1.5
-script = ExtResource("2_ovk5b")
+script = ExtResource("2_7lmja")

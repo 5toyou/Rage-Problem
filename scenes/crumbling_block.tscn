@@ -1,0 +1,132 @@
+[gd_scene load_steps=17 format=3 uid="uid://bgl3tok4wnhp6"]
+
+[ext_resource type="Script" path="res://scripts/crumbling_block.gd" id="1_mnk2j"]
+[ext_resource type="Texture2D" uid="uid://lhxwp6a4twc0" path="res://assets/textures/tilemap/shaking_blocks.png" id="2_bo3gt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n721x"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(0, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5epei"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(16, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_skhqm"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_140kj"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ifum8"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b0l53"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(32, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4iwmu"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(48, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_amn0w"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4cmfh"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6elqm"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rv1ar"]
+atlas = ExtResource("2_bo3gt")
+region = Rect2(48, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gncmv"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n721x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5epei")
+}],
+"loop": false,
+"name": &"break",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_skhqm")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_140kj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ifum8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b0l53")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4iwmu")
+}],
+"loop": false,
+"name": &"respawn",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_amn0w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4cmfh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6elqm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rv1ar")
+}],
+"loop": false,
+"name": &"shake",
+"speed": 6.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4olfw"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yrtgh"]
+size = Vector2(14, 18)
+
+[node name="crumbling_block" type="AnimatableBody2D"]
+script = ExtResource("1_mnk2j")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_gncmv")
+animation = &"shake"
+frame = 3
+frame_progress = 1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_4olfw")
+
+[node name="PlayerDetector" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerDetector"]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_yrtgh")
+
+[node name="RespawnTimer" type="Timer" parent="."]
+wait_time = 0.5
+one_shot = true

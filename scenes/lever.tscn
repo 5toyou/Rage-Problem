@@ -1,6 +1,6 @@
 [gd_scene load_steps=10 format=3 uid="uid://cwyqvjjuqjfgk"]
 
-[ext_resource type="Script" path="res://lever.gd" id="1_ad1am"]
+[ext_resource type="Script" path="res://scripts/lever.gd" id="1_5hucu"]
 [ext_resource type="Texture2D" uid="uid://cpnlxwkrf01rg" path="res://assets/textures/button.png" id="2_l38rk"]
 [ext_resource type="AudioStream" uid="uid://bbqclanbxklbe" path="res://assets/sounds/doors and levers/lever_press.mp3" id="3_vshmw"]
 
@@ -40,7 +40,7 @@ size = Vector2(26, 32)
 
 [node name="lever" type="Area2D"]
 collision_layer = 0
-script = ExtResource("1_ad1am")
+script = ExtResource("1_5hucu")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_dhbv7")

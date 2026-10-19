@@ -30,14 +30,20 @@ func _on_settings_back() -> void:
 	$Click.play()
 	settings_menu.hide()
 
+func _reset_engine_pause_state() -> void:
+	# Unpause the scene tree and restore engine scale before loading gameplay
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
 func _on_continue_pressed() -> void:
 	$Click.play()
 	# Try loading the saved game
 	if GameManager.load_game() and ResourceLoader.exists(GameManager.current_level_path):
+		_reset_engine_pause_state()
 		get_tree().change_scene_to_file(GameManager.current_level_path)
 	else:
 		print("No valid save file found!")
-	
 
 func _on_new_game_pressed() -> void:
 	$Click.play()
@@ -47,24 +53,21 @@ func _on_new_game_pressed() -> void:
 	GameManager.current_level_path = starting_level
 	GameManager.save_game()
 	
+	_reset_engine_pause_state()
 	get_tree().change_scene_to_file(starting_level)
 
 func _on_quit_pressed() -> void:
 	$Click.play()
 	get_tree().quit()
 
-
 func _on_continue_mouse_entered():
 	$Hover.play()
-
 
 func _on_new_game_mouse_entered():
 	$Hover.play()
 
-
 func _on_settings_mouse_entered():
 	$Hover.play()
-
 
 func _on_quit_mouse_entered():
 	$Hover.play()

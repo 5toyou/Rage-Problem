@@ -18,7 +18,6 @@ extends CanvasLayer
 @onready var no_button: Button = $check_popup/Quit_check/No
 
 func _ready() -> void:
-	# Ensure this CanvasLayer always runs even when the game is paused
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	check_popup.hide()
@@ -27,33 +26,62 @@ func _ready() -> void:
 	main_buttons.show()
 	hide()
 	
-	# Connect main buttons
+	_setup_button_hover_sounds(self)
+	
 	resume_button.pressed.connect(_on_resume_pressed)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	
 	if settings_button:
 		settings_button.pressed.connect(_on_settings_pressed)
-	
-	# Connect quit popup buttons
+		
 	yes_button.pressed.connect(_on_yes_pressed)
 	no_button.pressed.connect(_on_no_pressed)
 	
-	# Connect back signal from Settings
 	if settings_menu and settings_menu.has_signal("back_pressed"):
 		settings_menu.back_pressed.connect(_on_settings_back)
 
-func toggle_menu() -> void:
+# Recovers all Button nodes dynamically under a parent and connects mouse_entered to Hover sound
+func _setup_button_hover_sounds(parent: Node) -> void:
+	for child in parent.get_children():
+		if child is Button:
+			child.mouse_entered.connect(_play_hover_sound)
+		elif child.get_child_count() > 0:
+			_setup_button_hover_sounds(child)
+
+func _play_hover_sound() -> void:
+	if $Hover:
+		$Hover.play()
+
+func _play_click_sound() -> void:
 	if $Click:
 		$Click.play()
+
+func _set_particles_paused(is_paused: bool) -> void:
+	var snow_particles = get_tree().get_first_node_in_group("snow_particles")
+	if not snow_particles:
+		var player = get_tree().get_first_node_in_group("player")
+		if player:
+			snow_particles = player.get_node_or_null("Camera2D/snow_particles")
+			
+	if snow_particles:
+		snow_particles.speed_scale = 0.0 if is_paused else 1.0
+		snow_particles.z_as_relative = false
+		snow_particles.z_index = -1
+
+func toggle_menu() -> void:
+	_play_click_sound()
 		
 	visible = !visible
-	get_tree().paused = visible
+	var is_pausing = visible
 	
-	if visible:
+	get_tree().paused = is_pausing
+	
+	# Project-wide particle freeze: Stop engine physics stepping while paused
+	Engine.time_scale = 0.0 if is_pausing else 1.0
+	
+	if is_pausing:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		
-		# Snap mouse cursor to the exact center of the game window
 		var center_pos = get_viewport().get_visible_rect().size / 2.0
 		get_viewport().warp_mouse(center_pos)
 	else:
@@ -65,15 +93,18 @@ func toggle_menu() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		# --- NOTE UI GUARD CLAUSE ---
-		# Check if Note UI is active (via group or node search) and visible
+		# Block pause menu if the player is dead
+		var player = get_tree().get_first_node_in_group("player")
+		if player and "is_dead" in player and player.is_dead:
+			return
+
+		# Block pause menu if Note UI is active
 		var note_ui = get_tree().get_first_node_in_group("note_ui")
 		if not note_ui:
 			note_ui = get_tree().current_scene.get_node_or_null("noteUI")
 			
 		if note_ui and note_ui.visible:
-			return # Let note_ui.gd handle the escape input to close itself
-		# ----------------------------
+			return
 
 		get_viewport().set_input_as_handled()
 		if check_popup.visible:
@@ -87,24 +118,20 @@ func _on_resume_pressed() -> void:
 	toggle_menu()
 
 func _on_settings_pressed() -> void:
-	if $Click:
-		$Click.play()
+	_play_click_sound()
 	main_buttons.hide()
 	settings_menu.show()
 
 func _on_settings_back() -> void:
-	if $Click:
-		$Click.play()
+	_play_click_sound()
 	if settings_menu:
 		settings_menu.hide()
 	main_buttons.show()
 
 func _on_main_menu_pressed() -> void:
-	if $Click:
-		$Click.play()
-	
-	# Unpause tree and show cursor when exiting to Main Menu
+	_play_click_sound()
 	get_tree().paused = false
+	_set_particles_paused(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	
 	if music_manager and music_manager.has_method("stop_immediately"):
@@ -113,42 +140,15 @@ func _on_main_menu_pressed() -> void:
 	get_tree().change_scene_to_file(main_menu_scene)
 
 func _on_quit_pressed() -> void:
-	if $Click:
-		$Click.play()
+	_play_click_sound()
 	main_buttons.hide()
 	check_popup.show()
 
 func _on_yes_pressed() -> void:
-	if $Click:
-		$Click.play()
+	_play_click_sound()
 	get_tree().quit()
 
 func _on_no_pressed() -> void:
-	if $Click:
-		$Click.play()
+	_play_click_sound()
 	check_popup.hide()
-	main_buttons.show()   
-
-func _on_resume_mouse_entered():
-	if $Hover:
-		$Hover.play()
-
-func _on_settings_mouse_entered():
-	if $Hover:
-		$Hover.play()
-
-func _on_main_menu_mouse_entered():
-	if $Hover:
-		$Hover.play()
-
-func _on_quit_mouse_entered():
-	if $Hover:
-		$Hover.play()
-
-func _on_yes_mouse_entered():
-	if $Hover:
-		$Hover.play()
-
-func _on_no_mouse_entered():
-	if $Hover:
-		$Hover.play()
+	main_buttons.show()

@@ -1,10 +1,10 @@
 [gd_scene load_steps=3 format=3 uid="uid://b3jxgm8c4murv"]
 
-[ext_resource type="Script" path="res://note_ui.gd" id="1_vpqsh"]
+[ext_resource type="Script" path="res://scripts/note_ui.gd" id="1_olxpd"]
 [ext_resource type="Texture2D" uid="uid://d24r6gd7krgbr" path="res://assets/textures/note_ui.png" id="2_nj2ne"]
 
 [node name="noteUI" type="CanvasLayer"]
-script = ExtResource("1_vpqsh")
+script = ExtResource("1_olxpd")
 
 [node name="PanelContainer" type="PanelContainer" parent="."]
 anchors_preset = -1

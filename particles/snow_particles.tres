@@ -1,0 +1,17 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://xmyc1ovf27yf"]
+
+[resource]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(400, 250, 1)
+direction = Vector3(-1, 0.1, 0)
+spread = 15.0
+initial_velocity_min = 150.0
+initial_velocity_max = 300.0
+gravity = Vector3(0, 10, 0)
+scale_min = 0.5
+scale_max = 1.5
+turbulence_enabled = true
+turbulence_noise_strength = 3.0
+turbulence_noise_scale = 4.0
+turbulence_influence_max = 0.3

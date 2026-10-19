@@ -15,6 +15,9 @@ func _ready() -> void:
 func change_scene(target_path: String) -> void:
 	is_transitioning = true
 
+	# Force mouse cursor hidden and locked immediately
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
 	# 1. Lock active player controls
 	_set_player_state(false)
 
@@ -32,6 +35,9 @@ func change_scene(target_path: String) -> void:
 	get_tree().change_scene_to_file(target_path)
 	await get_tree().process_frame
 
+	# Ensure mouse remains hidden after new scene loads
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
 	# 5. Lock new player instance
 	_set_player_state(false)
 
@@ -43,7 +49,8 @@ func change_scene(target_path: String) -> void:
 	fade_in.tween_property(color_rect, "color:a", 0.0, 0.4)
 	await fade_in.finished
 
-	# 8. Restore player movement and reset flag
+	# 8. Restore player movement, re-confirm hidden cursor, and reset flag
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	_set_player_state(true)
 	is_transitioning = false
 

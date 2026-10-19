@@ -1,8 +1,8 @@
 extends CharacterBody2D 
 
 # Movement parameters 
-const speed = 100.0 
-const sprint_speed = 170.0 
+const speed = 80.0 
+const sprint_speed = 150.0 
 const air_acceleration = 1100.0 
 const air_deceleration = 400.0 
 const jump_velocity = -320.0 
@@ -195,7 +195,12 @@ func _unhandled_input(event):
 
 
 func _process(_delta):
-	if get_tree().paused or is_dead:
+	# If dead or transitioning, force mouse mode hidden
+	if is_dead or (SceneTransition and SceneTransition.is_transitioning):
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		return
+
+	if get_tree().paused:
 		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
@@ -862,7 +867,8 @@ func pit_die() -> void:
 	is_ledge_vaulting = false
 	can_move = false
 	
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Lock and hide cursor during fall animation
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	
 	# Stop active audio & particle effects
 	if landing_particles: landing_particles.emitting = false
@@ -873,7 +879,7 @@ func pit_die() -> void:
 	
 	play_sfx(death_sound, 0.95, 1.05)
 	
-	# 1. Freeze camera in place by moving it out of the player node onto Level Root
+	# Camera freeze, collision disabling, and plunge mechanics...
 	var camera = get_node_or_null("Camera2D")
 	if camera:
 		var cam_global_pos = camera.global_position
@@ -881,16 +887,13 @@ func pit_die() -> void:
 		get_tree().current_scene.add_child(camera)
 		camera.global_position = cam_global_pos
 	
-	# 2. Disable collision shapes so the player falls through floors/hazards
 	var col_shape = get_node_or_null("CollisionShape2D")
 	if col_shape:
 		col_shape.set_deferred("disabled", true)
 	
-	# 3. Apply downward plunge velocity
 	velocity.x = 0.0
 	velocity.y = max(velocity.y, 250.0)
 	
-	# 4. Process falling physics over time
 	var fall_timer = 0.0
 	while fall_timer < 1.2:
 		var delta = get_process_delta_time()
@@ -899,7 +902,6 @@ func pit_die() -> void:
 		fall_timer += delta
 		await get_tree().process_frame
 	
-	# 5. Reload scene once player is off-screen
 	get_tree().reload_current_scene()
 
 
@@ -912,25 +914,18 @@ func die():
 	is_ledge_vaulting = false
 	velocity = Vector2.ZERO 
 	
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Lock and hide cursor during death animation
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	
-	if landing_particles:
-		landing_particles.emitting = false
-	if wall_slide_particles:
-		wall_slide_particles.emitting = false
-	if spark_particles:
-		spark_particles.emitting = false
-		
-	if chainsaw_pivot:
-		chainsaw_pivot.visible = false
+	if landing_particles: landing_particles.emitting = false
+	if wall_slide_particles: wall_slide_particles.emitting = false
+	if spark_particles: spark_particles.emitting = false
+	if chainsaw_pivot: chainsaw_pivot.visible = false
 	
-	if slide_audio_player and slide_audio_player.playing: 
-		slide_audio_player.stop()
-	if chainsaw_audio_player and chainsaw_audio_player.playing:
-		chainsaw_audio_player.stop()
+	if slide_audio_player and slide_audio_player.playing: slide_audio_player.stop()
+	if chainsaw_audio_player and chainsaw_audio_player.playing: chainsaw_audio_player.stop()
+	if audio_player: audio_player.stop() 
 	
-	if audio_player: 
-		audio_player.stop() 
 	play_sfx(death_sound, 0.95, 1.05) 
 	
 	var col_shape = get_node_or_null("CollisionShape2D") 

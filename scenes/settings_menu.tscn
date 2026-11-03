@@ -21,95 +21,130 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.384314, 0.384314, 0.384314, 1)
 
-[node name="TabContainer" type="TabContainer" parent="."]
+[node name="RichTextLabel" type="RichTextLabel" parent="."]
+layout_mode = 2
+offset_left = 23.0
+offset_right = 620.0
+offset_bottom = 23.0
+text = "Press \"Escape\" to close"
+fit_content = true
+
+[node name="MainBox" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 23.0
+offset_top = 23.0
+offset_right = -23.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Audio" type="MarginContainer" parent="TabContainer"]
-layout_mode = 2
+[node name="TextCategory" type="RichTextLabel" parent="MainBox"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.237
+anchor_bottom = 0.104
+offset_right = 0.221985
+offset_bottom = -0.0480003
+theme_override_font_sizes/normal_font_size = 25
+text = "Graphics"
+fit_content = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="TabContainer/Audio"]
-layout_mode = 2
+[node name="GraphicsSettings" type="VBoxContainer" parent="MainBox"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.022
+anchor_top = 0.104
+anchor_right = 0.779
+anchor_bottom = 0.312
+offset_left = -0.0680008
+offset_top = -0.0480003
+offset_right = 0.273987
+offset_bottom = -0.144005
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Label_volume" type="Label" parent="TabContainer/Audio/VBoxContainer"]
-clip_contents = true
+[node name="FullscreenCheckBox" type="CheckBox" parent="MainBox/GraphicsSettings"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Volume"
+text = "Fullscreen"
 
-[node name="Label_master_volume" type="Label" parent="TabContainer/Audio/VBoxContainer"]
-clip_contents = true
+[node name="TextCategory2" type="RichTextLabel" parent="MainBox"]
+layout_mode = 2
+anchor_top = 0.196
+anchor_right = 0.224
+anchor_bottom = 0.3
+offset_top = -0.052002
+offset_right = -0.0559998
+offset_bottom = -0.100006
+theme_override_font_sizes/normal_font_size = 25
+text = "Sound"
+fit_content = true
+
+[node name="SoundSettings" type="VBoxContainer" parent="MainBox"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.022
+anchor_top = 0.312
+anchor_right = 0.779
+anchor_bottom = 1.0
+offset_left = -0.0680008
+offset_top = -0.144005
+offset_right = 0.273987
+offset_bottom = -9.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="TextMasterVolume" type="RichTextLabel" parent="MainBox/SoundSettings"]
 layout_mode = 2
 text = "Master volume"
+fit_content = true
 
-[node name="Master_slider" type="HSlider" parent="TabContainer/Audio/VBoxContainer"]
+[node name="Master_slider" type="HSlider" parent="MainBox/SoundSettings"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-min_value = 0.001
+theme_override_constants/center_grabber = 1
 max_value = 1.0
-step = 0.05
+step = 0.001
 value = 0.001
 
-[node name="Label_music_volume" type="Label" parent="TabContainer/Audio/VBoxContainer"]
+[node name="TextMusicVolume" type="RichTextLabel" parent="MainBox/SoundSettings"]
 layout_mode = 2
 text = "Music volume"
+fit_content = true
 
-[node name="Music_slider" type="HSlider" parent="TabContainer/Audio/VBoxContainer"]
+[node name="Music_slider" type="HSlider" parent="MainBox/SoundSettings"]
 unique_name_in_owner = true
 layout_mode = 2
-min_value = 0.001
+theme_override_constants/center_grabber = 1
 max_value = 1.0
-step = 0.05
-value = 0.001
+step = 0.001
 
-[node name="Label_SFX_volume" type="Label" parent="TabContainer/Audio/VBoxContainer"]
-clip_contents = true
+[node name="TextAmbientVolume" type="RichTextLabel" parent="MainBox/SoundSettings"]
+layout_mode = 2
+text = "Ambient volume"
+fit_content = true
+
+[node name="Ambient_slider" type="HSlider" parent="MainBox/SoundSettings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/center_grabber = 1
+max_value = 1.0
+step = 0.001
+
+[node name="TextSFXVolume" type="RichTextLabel" parent="MainBox/SoundSettings"]
 layout_mode = 2
 text = "Sound effect volume"
-
-[node name="SFX_slider" type="HSlider" parent="TabContainer/Audio/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-min_value = 0.001
-max_value = 1.0
-step = 0.05
-value = 0.001
-
-[node name="Graphics" type="Control" parent="TabContainer"]
-visible = false
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="TabContainer/Graphics"]
-layout_mode = 2
-offset_right = 640.0
-offset_bottom = 329.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="RichTextLabel3" type="RichTextLabel" parent="TabContainer/Graphics/VBoxContainer"]
-layout_mode = 2
-text = "Window"
 fit_content = true
-autowrap_mode = 0
 
-[node name="Label_window_resolution" type="Label" parent="TabContainer/Graphics/VBoxContainer"]
-layout_mode = 2
-text = "Window resolution"
-
-[node name="ResolutionButton" type="OptionButton" parent="TabContainer/Graphics/VBoxContainer"]
+[node name="SFX_slider" type="HSlider" parent="MainBox/SoundSettings"]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Label_window_mode" type="Label" parent="TabContainer/Graphics/VBoxContainer"]
-layout_mode = 2
-text = "Window mode"
-
-[node name="WindowModeButton" type="OptionButton" parent="TabContainer/Graphics/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
+theme_override_constants/center_grabber = 1
+max_value = 1.0
+step = 0.001
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_kttrl")

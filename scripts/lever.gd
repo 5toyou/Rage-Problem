@@ -71,14 +71,14 @@ func _on_body_exited(body: Node2D) -> void:
 		player_in_range = false
 		_show_prompt(false)
 
-func _show_prompt(show: bool) -> void:
+func _show_prompt(should_show: bool) -> void:
 	if not prompt_hud:
 		return
 		
 	if prompt_tween:
 		prompt_tween.kill()
 		
-	if show:
+	if should_show:
 		prompt_hud.visible = true
 	else:
 		prompt_hud.visible = false

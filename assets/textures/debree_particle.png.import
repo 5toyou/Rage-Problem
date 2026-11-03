@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddabpyvgkxxu6"
-path="res://.godot/imported/gameicon.svg-8b27058808a0c2bb71152468d9c08302.ctex"
+uid="uid://d4mlxan4xig2m"
+path="res://.godot/imported/debree_particle.png-71df217df006b6735ad60a3d25500d20.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://gameicon.svg"
-dest_files=["res://.godot/imported/gameicon.svg-8b27058808a0c2bb71152468d9c08302.ctex"]
+source_file="res://assets/textures/debree_particle.png"
+dest_files=["res://.godot/imported/debree_particle.png-71df217df006b6735ad60a3d25500d20.ctex"]
 
 [params]
 
@@ -32,6 +32,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

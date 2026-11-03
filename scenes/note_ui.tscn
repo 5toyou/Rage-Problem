@@ -20,6 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="PanelContainer"]
+visible = false
 texture = ExtResource("2_nj2ne")
 centered = false
 

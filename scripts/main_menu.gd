@@ -9,7 +9,7 @@ extends Control
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	music_manager.stop_immediately()
-	#music_manager.play_music("Menu1")
+	music_manager.play_music("Menu1")
 	center_container.show()
 	settings_menu.hide()
 	

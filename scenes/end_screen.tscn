@@ -1,0 +1,48 @@
+[gd_scene load_steps=2 format=3 uid="uid://cv61ek4ul3sfm"]
+
+[ext_resource type="Script" path="res://scripts/end_screen.gd" id="1_trd6j"]
+
+[node name="end_screen" type="CanvasLayer" groups=["end_screen"]]
+process_mode = 3
+layer = 100
+script = ExtResource("1_trd6j")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.454902, 0.454902, 0.454902, 1)
+
+[node name="menu_button" type="Button" parent="."]
+anchors_preset = -1
+anchor_left = 0.425
+anchor_top = 0.886
+anchor_right = 0.575
+anchor_bottom = 0.972
+offset_top = 0.039978
+offset_right = -3.05176e-05
+offset_bottom = 0.0799866
+grow_horizontal = 2
+grow_vertical = 0
+text = "Main menu"
+
+[node name="Label" type="Label" parent="."]
+anchors_preset = -1
+anchor_left = 0.371
+anchor_top = 0.324
+anchor_right = 0.629
+anchor_bottom = 0.676
+offset_left = 0.0599823
+offset_top = -0.139999
+offset_right = -0.0599976
+offset_bottom = 0.139984
+grow_horizontal = 2
+grow_vertical = 2
+text = "THE END
+
+thank you for playing
+
+created by: 5toyou"
+horizontal_alignment = 1

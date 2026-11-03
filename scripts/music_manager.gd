@@ -31,10 +31,10 @@ func _load_music_tracks() -> void:
 		if child is AudioStreamPlayer and child.stream:
 			tracks[child.name] = child.stream
 
-	# 2. Load from Inspector Array
-	for stream in music_files:
-		if stream:
-			tracks[stream.resource_path.get_file().get_basename()] = stream
+	# 2. Load from Inspector Array (Renamed 'stream' to 'music_stream' to fix shadowing warning)
+	for music_stream in music_files:
+		if music_stream:
+			tracks[music_stream.resource_path.get_file().get_basename()] = music_stream
 
 	# 3. Load from Folder Path
 	if music_folder != "" and DirAccess.dir_exists_absolute(music_folder):

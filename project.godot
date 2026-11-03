@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Rage Problem"
-run/main_scene="res://scenes/areas/area_1.tscn"
+config/name="Rage problem"
+run/main_scene="res://scenes/areas/area_6.tscn"
 config/features=PackedStringArray("4.2", "Forward Plus")
 boot_splash/show_image=false
-config/icon="res://gameicon.svg"
+config/icon="res://game_icon.svg"
 
 [autoload]
 
@@ -26,7 +26,6 @@ SceneTransition="*res://scenes/scene_transition.tscn"
 
 window/size/viewport_width=640
 window/size/viewport_height=360
-window/size/mode=2
 window/stretch/mode="canvas_items"
 
 [input]

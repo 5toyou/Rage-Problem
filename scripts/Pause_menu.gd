@@ -93,18 +93,24 @@ func toggle_menu() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		# Block pause menu if the player is dead
+		# 1. Block pause menu if the player is dead
 		var player = get_tree().get_first_node_in_group("player")
 		if player and "is_dead" in player and player.is_dead:
 			return
 
-		# Block pause menu if Note UI is active
+		# 2. Block pause menu if Note UI is active
 		var note_ui = get_tree().get_first_node_in_group("note_ui")
 		if not note_ui:
 			note_ui = get_tree().current_scene.get_node_or_null("noteUI")
 			
 		if note_ui and note_ui.visible:
 			return
+
+		# 3. Block pause menu if ANY end screen instance is active in the scene
+		var end_screens = get_tree().get_nodes_in_group("end_screen")
+		for screen in end_screens:
+			if screen.visible:
+				return
 
 		get_viewport().set_input_as_handled()
 		if check_popup.visible:

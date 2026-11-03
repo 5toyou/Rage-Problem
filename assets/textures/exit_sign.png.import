@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6uyso8oenllr"
-path="res://.godot/imported/chainsaw_animations.png-4638ed2af77d7b821c79bda089212054.ctex"
+uid="uid://sx0iep13cevi"
+path="res://.godot/imported/exit_sign.png-999f45b38067e0a4db10718a2b0e973a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/player/chainsaw_animations.png"
-dest_files=["res://.godot/imported/chainsaw_animations.png-4638ed2af77d7b821c79bda089212054.ctex"]
+source_file="res://assets/textures/exit_sign.png"
+dest_files=["res://.godot/imported/exit_sign.png-999f45b38067e0a4db10718a2b0e973a.ctex"]
 
 [params]
 

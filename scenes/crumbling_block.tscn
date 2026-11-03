@@ -1,7 +1,7 @@
 [gd_scene load_steps=17 format=3 uid="uid://bgl3tok4wnhp6"]
 
 [ext_resource type="Script" path="res://scripts/crumbling_block.gd" id="1_mnk2j"]
-[ext_resource type="Texture2D" uid="uid://lhxwp6a4twc0" path="res://assets/textures/tilemap/shaking_blocks.png" id="2_bo3gt"]
+[ext_resource type="Texture2D" uid="uid://lhxwp6a4twc0" path="res://assets/textures/Tilemap/shaking_blocks.png" id="2_bo3gt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_n721x"]
 atlas = ExtResource("2_bo3gt")

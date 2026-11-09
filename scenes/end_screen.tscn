@@ -13,7 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.454902, 0.454902, 0.454902, 1)
+color = Color(0.137255, 0.188235, 0.247059, 1)
 
 [node name="menu_button" type="Button" parent="."]
 anchors_preset = -1
@@ -30,19 +30,46 @@ text = "Main menu"
 
 [node name="Label" type="Label" parent="."]
 anchors_preset = -1
-anchor_left = 0.371
-anchor_top = 0.324
-anchor_right = 0.629
-anchor_bottom = 0.676
-offset_left = 0.0599823
-offset_top = -0.139999
-offset_right = -0.0599976
-offset_bottom = 0.139984
+anchor_left = 0.447
+anchor_top = 0.056
+anchor_right = 0.553
+anchor_bottom = 0.119
+offset_left = -0.0800171
+offset_top = -0.16
+offset_right = 0.0799866
+offset_bottom = 0.16
+grow_horizontal = 2
+text = "THE END"
+horizontal_alignment = 1
+
+[node name="Label2" type="Label" parent="."]
+anchors_preset = -1
+anchor_left = 0.191
+anchor_top = 0.36
+anchor_right = 0.809
+anchor_bottom = 0.64
+offset_left = 6.25999
+offset_top = -0.100006
+offset_right = -6.26001
+offset_bottom = 0.0999908
 grow_horizontal = 2
 grow_vertical = 2
-text = "THE END
-
-thank you for playing
-
-created by: 5toyou"
+text = "You managed to escape that horrible laboratory,
+after that you found peace for yourself
+ in the nearest city Netropolis
+where you told stories about that abandoned place"
 horizontal_alignment = 1
+
+[node name="Label3" type="Label" parent="."]
+anchors_preset = -1
+anchor_left = 0.744
+anchor_top = 0.886
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -0.160004
+offset_top = 0.039978
+offset_right = -20.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "created by: 5toyou"

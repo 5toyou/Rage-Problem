@@ -41,27 +41,12 @@ const jump_buffer_time = 0.12
 @export var landing_particles: GPUParticles2D
 @export var wall_slide_particles: GPUParticles2D
 
-@export var walk_sounds_db: Dictionary = {
-	"default": [],
-	"snow": []
-}
+# Sound FX (Single streams; pitch varies for walk, jump, and land)
+@export var walk_sound: AudioStream 
+@export var jump_sound: AudioStream 
+@export var land_sound: AudioStream 
+@export var wall_slide_sound: AudioStream 
 
-@export var jump_sounds_db: Dictionary = {
-	"default": [],
-	"snow": []
-}
-
-@export var land_sounds_db: Dictionary = {
-	"default": [],
-	"snow": []
-}
-
-@export var wall_slide_sounds_db: Dictionary = {
-	"default": null,
-	"snow": null
-}
-
-# Fallback Sound FX 
 @export var chainsaw_equip_sound: AudioStream
 @export var chainsaw_idle_sound: AudioStream
 @export var death_sound: AudioStream 
@@ -109,6 +94,7 @@ var wall_coyote_timer: float = 0.0
 var footstep_timer: float = 0.0 
 var air_time: float = 0.0             
 var just_spawned: bool = true        
+var was_on_floor: bool = true
 
 signal climb_mode_changed(is_climbing: bool)
 
@@ -122,7 +108,7 @@ func _ready() -> void:
 	is_ledge_vaulting = false
 	is_pit_dying = false
 	
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	
 	slide_audio_player = AudioStreamPlayer2D.new() 
 	slide_audio_player.bus = "Sound" 
@@ -194,7 +180,7 @@ func equip_climb_gear() -> void:
 	is_ledge_vaulting = false
 	velocity.x = 0.0
 	
-	play_sfx(chainsaw_equip_sound)
+	play_sfx(chainsaw_equip_sound, false)
 	if animated_sprite and animated_sprite.sprite_frames and animated_sprite.sprite_frames.has_animation("chainsaw_equip"):
 		animated_sprite.play("chainsaw_equip")
 	if anim_player and anim_player.has_animation("chainsaw_equip"):
@@ -215,12 +201,10 @@ func _process(_delta: float) -> void:
 		if transition and "is_transitioning" in transition:
 			transition_active = transition.is_transitioning
 
-	if is_dead or transition_active or get_tree().paused:
-		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE and get_tree().paused:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if get_tree().paused or is_dead or transition_active:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
-		if Input.mouse_mode != Input.MOUSE_MODE_HIDDEN:
-			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func handle_chainsaw_idle_sound() -> void:
@@ -310,28 +294,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		is_climbing = false
 
-	# 1. Gravity, Timers & Material Landing
-	if on_floor: 
-		if just_spawned:
-			just_spawned = false
-			air_time = 0.0
-		elif air_time > 0.15:
-			if landing_particles:
-				var floor_color = get_tile_color_from_ray(global_position, global_position + Vector2(0, 16.0))
-				if floor_color is Color:
-					landing_particles.modulate = floor_color
-				landing_particles.restart()
-				
-			var floor_mat = get_surface_material_from_ray(global_position, global_position + Vector2(0, 16.0))
-			var sfx_to_play = land_sounds_db.get(floor_mat, land_sounds_db.get("default", jump_sounds_db.get(floor_mat, [])))
-			play_sfx(sfx_to_play, 0.85, 0.98)
-
+	# 1. Gravity & Coyote Time Management
+	if on_floor:
+		coyote_timer = coyote_time
 		air_time = 0.0
-		coyote_timer = coyote_time 
-		last_wall_normal = 0.0 
-	else: 
+		last_wall_normal = 0.0
+	else:
+		coyote_timer -= delta
 		air_time += delta
-		coyote_timer -= delta 
 		if not is_climbing:
 			velocity.y += gravity * delta 
 
@@ -371,16 +341,13 @@ func _physics_process(delta: float) -> void:
 		else:
 			wall_slide_particles.emitting = false
 
-	# 3. Jump & Material Jump Sounds
+	# 3. Jump & Wall Jump
 	if not is_climb_mode:
 		if jump_buffer_timer > 0.0 and (on_floor or coyote_timer > 0.0):
 			velocity.y = jump_velocity
 			coyote_timer = 0.0
 			jump_buffer_timer = 0.0
-			
-			var floor_mat = get_surface_material_from_ray(global_position, global_position + Vector2(0, 16.0))
-			var jump_sfx = jump_sounds_db.get(floor_mat, jump_sounds_db.get("default", []))
-			play_sfx(jump_sfx)
+			play_sfx(jump_sound, true)
 			
 		elif Input.is_action_just_pressed("jump") and wall_coyote_timer > 0.0 and velocity.y >= -25.0:
 			var jump_wall = wall_normal if wall_normal != 0.0 else slide_wall_normal
@@ -398,11 +365,7 @@ func _physics_process(delta: float) -> void:
 				is_wall_sliding = false
 				wall_coyote_timer = 0.0
 				jump_buffer_timer = 0.0
-				
-				var wall_ray_dir = Vector2(-jump_wall * (climb_detect_distance + 8.0), 0)
-				var wall_mat = get_surface_material_from_ray(global_position, global_position + wall_ray_dir)
-				var jump_sfx = jump_sounds_db.get(wall_mat, jump_sounds_db.get("default", []))
-				play_sfx(jump_sfx)
+				play_sfx(jump_sound, true)
 
 	if can_control and not is_climb_mode and Input.is_action_just_released("jump") and velocity.y < 0:
 		velocity.y *= jump_cutoff
@@ -448,6 +411,9 @@ func _physics_process(delta: float) -> void:
 				velocity.x = direction * ledge_vault_boost_x
 				is_ledge_vaulting = true
 				
+				var vault_sfx = land_sound if land_sound else jump_sound
+				play_sfx(vault_sfx, true)
+				
 				if animated_sprite and animated_sprite.sprite_frames and animated_sprite.sprite_frames.has_animation("ledge climb"):
 					animated_sprite.play("ledge climb")
 				if anim_player and anim_player.has_animation("ledge climb"):
@@ -457,21 +423,36 @@ func _physics_process(delta: float) -> void:
 	check_saw_collision() 
 	_check_squish()
 
+	if is_dead:
+		return
+
+	# --- LANDING DETECTION (AFTER MOVE_AND_SLIDE) ---
+	var current_on_floor = is_on_floor()
+	if not was_on_floor and current_on_floor:
+		if just_spawned:
+			just_spawned = false
+		elif air_time > 0.15:
+			if landing_particles:
+				var floor_color = get_tile_color_from_ray(global_position, global_position + Vector2(0, 16.0))
+				if floor_color is Color:
+					landing_particles.modulate = floor_color
+				landing_particles.restart()
+				
+			var sfx_to_play = land_sound if land_sound else jump_sound
+			play_sfx(sfx_to_play, true)
+
+	was_on_floor = current_on_floor
+
 	if is_climbing and is_on_ceiling():
 		is_climbing = false
 		must_release_jump_to_climb = true
 		velocity.y = 0.0
 
-	if is_dead: 
-		return 
-
 	# 6. Footstep Sound Logic 
 	if on_floor and direction != 0 and abs(get_real_velocity().x) > 5.0: 
 		footstep_timer -= delta 
 		if footstep_timer <= 0.0: 
-			var floor_mat = get_surface_material_from_ray(global_position, global_position + Vector2(0, 16.0))
-			var walk_sfx = walk_sounds_db.get(floor_mat, walk_sounds_db.get("default", []))
-			play_sfx(walk_sfx, 0.92, 1.08) 
+			play_sfx(walk_sound, true) 
 			footstep_timer = step_interval_run if is_running else step_interval_walk 
 	else: 
 		footstep_timer = 0.0 
@@ -488,7 +469,7 @@ func _physics_process(delta: float) -> void:
 	if chainsaw_pivot:
 		chainsaw_pivot.scale.x = facing_dir
 
-	# 8. Animations, Chainsaw & Dynamic Spark Color (Reverted)
+	# 8. Animations, Chainsaw & Dynamic Spark Color
 	if is_ledge_vaulting:
 		var anim_done = false
 		if not animated_sprite or animated_sprite.animation != "ledge climb" or not animated_sprite.is_playing():
@@ -508,9 +489,9 @@ func _physics_process(delta: float) -> void:
 		pass 
 	elif is_climb_mode:
 		if chainsaw and chainsaw.has_method("play"):
-			if "sprite_frames" in chainsaw and chainsaw.sprite_frames and chainsaw.sprite_frames.has_animation("chainsaw_idle"):
-				if not chainsaw.call("is_playing") or chainsaw.get("animation") != "chainsaw_idle":
-					chainsaw.call("play", "chainsaw_idle")
+			if "sprite_frames" in chainsaw and chainsaw.sprite_frames and chainsaw.sprite_frames.has_animation("chainteeth_idle"):
+				if not chainsaw.call("is_playing") or chainsaw.get("animation") != "chainteeth_idle":
+					chainsaw.call("play", "chainteeth_idle")
 					
 		if is_climbing:
 			if anim_player and anim_player.has_animation("chainsaw_slide"):
@@ -556,27 +537,6 @@ func _physics_process(delta: float) -> void:
 					animated_sprite.play("jump") 
 				else: 
 					animated_sprite.play("fall")
-
-
-# --- HELPER: DETECT TILE SURFACE MATERIAL ---
-func get_surface_material_from_ray(origin: Vector2, target: Vector2) -> String:
-	var space_state = get_world_2d().direct_space_state
-	if not space_state:
-		return "default"
-
-	var query = PhysicsRayQueryParameters2D.create(origin, target)
-	query.exclude = [get_rid()]
-	query.collision_mask = collision_mask
-
-	var hit = space_state.intersect_ray(query)
-	if hit.is_empty():
-		return "default"
-
-	var collider = hit.get("collider")
-	if not is_instance_valid(collider):
-		return "default"
-
-	return _extract_custom_data_from_collider(collider, hit, "material_type", "default")
 
 
 # --- HELPER: SAMPLE TILE FRICTION ---
@@ -767,35 +727,25 @@ func check_for_ledge(dir: float) -> bool:
 	return true
 
 
-func play_sfx(sound: Variant, min_pitch: float = 0.94, max_pitch: float = 1.06) -> void: 
+func play_sfx(sound: AudioStream, apply_pitch: bool = false) -> void: 
 	if not audio_player or not sound: 
 		return 
 
-	if sound is Array: 
-		if sound.is_empty(): 
-			return 
-		audio_player.stream = sound.pick_random() 
-	else: 
-		audio_player.stream = sound 
-
-	audio_player.pitch_scale = randf_range(min_pitch, max_pitch) 
+	audio_player.stream = sound 
+	if apply_pitch:
+		audio_player.pitch_scale = randf_range(0.94, 1.06) 
+	else:
+		audio_player.pitch_scale = 1.0
 	audio_player.play() 
 
 
 func handle_wall_slide_sound() -> void: 
-	if (is_wall_sliding or is_climbing):
-		var wall_ray_dir = Vector2(-slide_wall_normal * (climb_detect_distance + 8.0), 0)
-		var wall_mat = get_surface_material_from_ray(global_position, global_position + wall_ray_dir)
-		var current_slide_stream = wall_slide_sounds_db.get(wall_mat, wall_slide_sounds_db.get("default", null))
-
-		if current_slide_stream and slide_audio_player.stream != current_slide_stream:
-			slide_audio_player.stream = current_slide_stream
-			slide_audio_player.play()
-		elif not slide_audio_player.playing and current_slide_stream:
-			slide_audio_player.stream = current_slide_stream
-			slide_audio_player.play()
-	elif not is_wall_sliding and not is_climbing and slide_audio_player.playing: 
-		slide_audio_player.stop() 
+	if wall_slide_sound:
+		if (is_wall_sliding or is_climbing) and not slide_audio_player.playing: 
+			slide_audio_player.stream = wall_slide_sound 
+			slide_audio_player.play() 
+		elif not (is_wall_sliding or is_climbing) and slide_audio_player.playing: 
+			slide_audio_player.stop() 
 
 
 func check_saw_collision() -> void: 
@@ -856,15 +806,13 @@ func pit_die() -> void:
 	is_ledge_vaulting = false
 	can_move = false
 	
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-	
 	if landing_particles: landing_particles.emitting = false
 	if wall_slide_particles: wall_slide_particles.emitting = false
 	if spark_particles: spark_particles.emitting = false
 	if slide_audio_player and slide_audio_player.playing: slide_audio_player.stop()
 	if chainsaw_audio_player and chainsaw_audio_player.playing: chainsaw_audio_player.stop()
 	
-	play_sfx(death_sound, 0.95, 1.05)
+	play_sfx(death_sound, false)
 	
 	var camera = get_node_or_null("Camera2D")
 	if camera:
@@ -899,8 +847,6 @@ func die() -> void:
 	is_ledge_vaulting = false
 	velocity = Vector2.ZERO 
 	
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-	
 	if landing_particles: landing_particles.emitting = false
 	if wall_slide_particles: wall_slide_particles.emitting = false
 	if spark_particles: spark_particles.emitting = false
@@ -910,7 +856,7 @@ func die() -> void:
 	if chainsaw_audio_player and chainsaw_audio_player.playing: chainsaw_audio_player.stop()
 	if audio_player: audio_player.stop() 
 	
-	play_sfx(death_sound, 0.95, 1.05) 
+	play_sfx(death_sound, false) 
 	
 	var col_shape = get_node_or_null("CollisionShape2D") 
 	if col_shape: 

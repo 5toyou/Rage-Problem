@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://dpm63jedt1g4u"]
 
-[ext_resource type="Script" path="res://scripts/movement and obstacles/killzone.gd" id="1_tomvl"]
+[ext_resource type="Script" path="res://scripts/killzone.gd" id="1_tomvl"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yxope"]
 size = Vector2(2433, 20)

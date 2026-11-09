@@ -9,7 +9,6 @@ const SAVE_PATH = "user://settings.cfg"
 @onready var ambient_slider: HSlider = get_node_or_null("%Ambient_slider") as HSlider
 @onready var sfx_slider: HSlider = get_node_or_null("%SFX_slider") as HSlider
 
-# Fullscreen UI Node
 @onready var fullscreen_checkbox: CheckBox = get_node_or_null("%FullscreenCheckBox") as CheckBox
 @onready var hover_sfx: AudioStreamPlayer = get_node_or_null("%Hover") as AudioStreamPlayer
 
@@ -18,27 +17,27 @@ var music_bus_idx: int = -1
 var ambient_bus_idx: int = -1
 var sfx_bus_idx: int = -1
 
+# Flag to prevent load_settings() from triggering toggle logic
+var is_loading: bool = false
+
 func _ready() -> void:
-	# 1. Fetch Bus Indices
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	
 	master_bus_idx = AudioServer.get_bus_index("Master")
 	music_bus_idx = AudioServer.get_bus_index("Music")
 	ambient_bus_idx = AudioServer.get_bus_index("Ambient")
 	sfx_bus_idx = AudioServer.get_bus_index("Sound")
 	
-	# 2. Setup Sliders
 	_setup_slider(master_slider, master_bus_idx, _on_master_changed)
 	_setup_slider(music_slider, music_bus_idx, _on_music_changed)
 	_setup_slider(ambient_slider, ambient_bus_idx, _on_ambient_changed)
 	_setup_slider(sfx_slider, sfx_bus_idx, _on_sfx_changed)
 
-	# 3. Connect Fullscreen Checkbox securely
 	if fullscreen_checkbox:
-		# Disconnect any old connections to prevent conflicts
 		for conn in fullscreen_checkbox.toggled.get_connections():
 			fullscreen_checkbox.toggled.disconnect(conn["callable"])
 		fullscreen_checkbox.toggled.connect(_on_fullscreen_toggled)
 
-	# 4. Load Saved Preferences from disk
 	load_settings()
 
 
@@ -63,11 +62,8 @@ func _setup_slider(slider: HSlider, bus_idx: int, callback: Callable) -> void:
 		
 		if not slider.value_changed.is_connected(callback):
 			slider.value_changed.connect(callback)
-	else:
-		push_warning("Audio bus index -1! Verify bus names inside AudioServer layout.")
 
 
-# Audio Callbacks
 func _on_master_changed(value: float) -> void:
 	_update_bus_volume(master_bus_idx, value)
 	save_settings()
@@ -86,7 +82,6 @@ func _on_ambient_changed(value: float) -> void:
 func _on_sfx_changed(value: float) -> void:
 	if hover_sfx and not hover_sfx.playing:
 		hover_sfx.play()
-		
 	_update_bus_volume(sfx_bus_idx, value)
 	save_settings()
 
@@ -100,23 +95,18 @@ func _update_bus_volume(bus_idx: int, value: float) -> void:
 			AudioServer.set_bus_volume_db(bus_idx, linear_to_db(value))
 
 
-# Fullscreen Toggle Callback
 func _on_fullscreen_toggled(toggled_on: bool) -> void:
+	if is_loading:
+		return
+
 	var window = get_window()
 	if not is_instance_valid(window):
 		return
 
 	if toggled_on:
-		# Ensure borderless flags are cleared so it scales natively without thin borders/lines
-		window.borderless = false
 		window.mode = Window.MODE_FULLSCREEN
 	else:
-		# Force window out of maximized/fullscreen state completely
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
 		window.mode = Window.MODE_WINDOWED
-		window.borderless = false
-		window.unresizable = false
-		
 		call_deferred("_restore_windowed_bounds")
 		
 	save_settings()
@@ -127,20 +117,16 @@ func _restore_windowed_bounds() -> void:
 	if not is_instance_valid(window):
 		return
 		
-	# 1. Force the window out of OS Maximized state
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	
-	# 2. Set exact resizable pixel dimensions
+	window.borderless = false
+	window.unresizable = false
 	window.size = Vector2i(1920, 1080)
 	
-	# 3. Recenter window on current monitor screen
 	var screen_index = window.current_screen
 	var screen_rect = DisplayServer.screen_get_usable_rect(screen_index)
 	var center_pos = screen_rect.position + (screen_rect.size - window.size) / 2
 	window.position = center_pos
 
 
-# --- SAVE & LOAD SETTINGS TO DISK ---
 func save_settings() -> void:
 	var config = ConfigFile.new()
 	
@@ -156,13 +142,16 @@ func save_settings() -> void:
 
 
 func load_settings() -> void:
+	is_loading = true
 	var config = ConfigFile.new()
 	var err = config.load(SAVE_PATH)
 	
+	var window = get_window()
+	
 	if err != OK:
 		if fullscreen_checkbox:
-			var window = get_window()
 			fullscreen_checkbox.button_pressed = (window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN)
+		is_loading = false
 		return
 
 	if master_slider and config.has_section_key("Audio", "master"):
@@ -185,17 +174,16 @@ func load_settings() -> void:
 		var is_fullscreen = config.get_value("Display", "fullscreen", false)
 		fullscreen_checkbox.button_pressed = is_fullscreen
 		
-		var window = get_window()
 		if is_fullscreen:
 			window.mode = Window.MODE_FULLSCREEN
 		else:
 			window.mode = Window.MODE_WINDOWED
-			window.borderless = false
-			window.unresizable = false
 			call_deferred("_restore_windowed_bounds")
 
+	is_loading = false
 
-# Back Button Event Trigger
+
 func _on_back_button_pressed() -> void:
 	save_settings()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	back_pressed.emit()

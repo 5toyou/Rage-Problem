@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://dunnl4ufokcnl"]
 
-[ext_resource type="Script" path="res://scripts/movement and obstacles/moving_platform.gd" id="1_ukst0"]
+[ext_resource type="Script" path="res://scripts/moving_platform.gd" id="1_ukst0"]
 [ext_resource type="Texture2D" uid="uid://bk4ci7gvntllx" path="res://assets/textures/platform.png" id="2_t0mcm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yhf6q"]

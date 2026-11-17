@@ -10,6 +10,7 @@ const SAVE_PATH = "user://settings.cfg"
 @onready var sfx_slider: HSlider = get_node_or_null("%SFX_slider") as HSlider
 
 @onready var fullscreen_checkbox: CheckBox = get_node_or_null("%FullscreenCheckBox") as CheckBox
+@onready var close_button: Button = get_node_or_null("%CloseButton") as Button
 @onready var hover_sfx: AudioStreamPlayer = get_node_or_null("%Hover") as AudioStreamPlayer
 
 var master_bus_idx: int = -1
@@ -17,7 +18,6 @@ var music_bus_idx: int = -1
 var ambient_bus_idx: int = -1
 var sfx_bus_idx: int = -1
 
-# Flag to prevent load_settings() from triggering toggle logic
 var is_loading: bool = false
 
 func _ready() -> void:
@@ -37,6 +37,10 @@ func _ready() -> void:
 		for conn in fullscreen_checkbox.toggled.get_connections():
 			fullscreen_checkbox.toggled.disconnect(conn["callable"])
 		fullscreen_checkbox.toggled.connect(_on_fullscreen_toggled)
+
+	if close_button:
+		if not close_button.pressed.is_connected(_on_close_button_pressed):
+			close_button.pressed.connect(_on_close_button_pressed)
 
 	load_settings()
 
@@ -107,24 +111,8 @@ func _on_fullscreen_toggled(toggled_on: bool) -> void:
 		window.mode = Window.MODE_FULLSCREEN
 	else:
 		window.mode = Window.MODE_WINDOWED
-		call_deferred("_restore_windowed_bounds")
 		
 	save_settings()
-
-
-func _restore_windowed_bounds() -> void:
-	var window = get_window()
-	if not is_instance_valid(window):
-		return
-		
-	window.borderless = false
-	window.unresizable = false
-	window.size = Vector2i(1920, 1080)
-	
-	var screen_index = window.current_screen
-	var screen_rect = DisplayServer.screen_get_usable_rect(screen_index)
-	var center_pos = screen_rect.position + (screen_rect.size - window.size) / 2
-	window.position = center_pos
 
 
 func save_settings() -> void:
@@ -136,7 +124,9 @@ func save_settings() -> void:
 	if sfx_slider: config.set_value("Audio", "sfx", sfx_slider.value)
 	
 	if fullscreen_checkbox:
-		config.set_value("Display", "fullscreen", fullscreen_checkbox.button_pressed)
+		var window = get_window()
+		var is_fs = (window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN)
+		config.set_value("Display", "fullscreen", is_fs)
 		
 	config.save(SAVE_PATH)
 
@@ -176,14 +166,11 @@ func load_settings() -> void:
 		
 		if is_fullscreen:
 			window.mode = Window.MODE_FULLSCREEN
-		else:
-			window.mode = Window.MODE_WINDOWED
-			call_deferred("_restore_windowed_bounds")
 
 	is_loading = false
 
 
-func _on_back_button_pressed() -> void:
+func _on_close_button_pressed() -> void:
 	save_settings()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	hide() # Hides the settings menu
 	back_pressed.emit()

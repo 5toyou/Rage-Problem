@@ -12,5 +12,6 @@ bus = &"Music"
 script = ExtResource("2_60i4y")
 music_files = Array[AudioStream]([ExtResource("4_hhtte"), ExtResource("3_05v1b"), ExtResource("4_mb3uu"), ExtResource("5_c4eho")])
 music_folder = "res://assets/music"
+default_fade_duration = 1.0
 min_silence_delay = 30.0
 max_silence_delay = 60.0

@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://uoj4112ov4id"]
+[gd_scene load_steps=5 format=3 uid="uid://uoj4112ov4id"]
 
 [ext_resource type="Script" path="res://scripts/settings_menu.gd" id="1_gilww"]
+[ext_resource type="Texture2D" uid="uid://ja48ebajgeu7" path="res://assets/textures/Background/settings_bg.png" id="2_6fq0d"]
 [ext_resource type="AudioStream" uid="uid://cky1dc48bpffn" path="res://assets/sounds/UI/UI_click.mp3" id="2_kttrl"]
 [ext_resource type="AudioStream" uid="uid://b8mgeoywc1o6d" path="res://assets/sounds/UI/UI_hover.mp3" id="3_ra0qo"]
 
@@ -13,138 +14,106 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_gilww")
 
-[node name="ColorRect" type="ColorRect" parent="."]
-layout_mode = 2
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.384314, 0.384314, 0.384314, 1)
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_6fq0d")
+centered = false
 
-[node name="RichTextLabel" type="RichTextLabel" parent="."]
-layout_mode = 2
-offset_left = 23.0
-offset_right = 620.0
-offset_bottom = 23.0
-text = "Press \"Escape\" to close"
-fit_content = true
-
-[node name="MainBox" type="Control" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 23.0
-offset_top = 23.0
-offset_right = -23.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 10
 
-[node name="TextCategory" type="RichTextLabel" parent="MainBox"]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.237
-anchor_bottom = 0.104
-offset_right = 0.221985
-offset_bottom = -0.0480003
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="TextCategory" type="RichTextLabel" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
 theme_override_font_sizes/normal_font_size = 25
 text = "Graphics"
 fit_content = true
 
-[node name="GraphicsSettings" type="VBoxContainer" parent="MainBox"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.022
-anchor_top = 0.104
-anchor_right = 0.779
-anchor_bottom = 0.312
-offset_left = -0.0680008
-offset_top = -0.0480003
-offset_right = 0.273987
-offset_bottom = -0.144005
-grow_horizontal = 2
-grow_vertical = 2
+[node name="GraphicsSettings" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
 
-[node name="FullscreenCheckBox" type="CheckBox" parent="MainBox/GraphicsSettings"]
+[node name="FullscreenCheckBox" type="CheckBox" parent="MarginContainer/VBoxContainer/GraphicsSettings"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Fullscreen"
+text = "Fulscreen"
 
-[node name="TextCategory2" type="RichTextLabel" parent="MainBox"]
+[node name="TextCategory2" type="RichTextLabel" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
-anchor_top = 0.196
-anchor_right = 0.224
-anchor_bottom = 0.3
-offset_top = -0.052002
-offset_right = -0.0559998
-offset_bottom = -0.100006
 theme_override_font_sizes/normal_font_size = 25
 text = "Sound"
 fit_content = true
 
-[node name="SoundSettings" type="VBoxContainer" parent="MainBox"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.022
-anchor_top = 0.312
-anchor_right = 0.779
-anchor_bottom = 1.0
-offset_left = -0.0680008
-offset_top = -0.144005
-offset_right = 0.273987
-offset_bottom = -9.0
-grow_horizontal = 2
-grow_vertical = 0
+[node name="SoundSettings" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
 
-[node name="TextMasterVolume" type="RichTextLabel" parent="MainBox/SoundSettings"]
+[node name="TextMasterVolume" type="RichTextLabel" parent="MarginContainer/VBoxContainer/SoundSettings"]
 layout_mode = 2
 text = "Master volume"
 fit_content = true
 
-[node name="Master_slider" type="HSlider" parent="MainBox/SoundSettings"]
+[node name="Master_slider" type="HSlider" parent="MarginContainer/VBoxContainer/SoundSettings"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_override_constants/center_grabber = 1
 max_value = 1.0
 step = 0.001
 value = 0.001
 
-[node name="TextMusicVolume" type="RichTextLabel" parent="MainBox/SoundSettings"]
+[node name="TextMusicVolume" type="RichTextLabel" parent="MarginContainer/VBoxContainer/SoundSettings"]
 layout_mode = 2
 text = "Music volume"
 fit_content = true
 
-[node name="Music_slider" type="HSlider" parent="MainBox/SoundSettings"]
+[node name="Music_slider" type="HSlider" parent="MarginContainer/VBoxContainer/SoundSettings"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/center_grabber = 1
 max_value = 1.0
 step = 0.001
+value = 0.001
 
-[node name="TextAmbientVolume" type="RichTextLabel" parent="MainBox/SoundSettings"]
-layout_mode = 2
-text = "Ambient volume"
-fit_content = true
-
-[node name="Ambient_slider" type="HSlider" parent="MainBox/SoundSettings"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/center_grabber = 1
-max_value = 1.0
-step = 0.001
-
-[node name="TextSFXVolume" type="RichTextLabel" parent="MainBox/SoundSettings"]
+[node name="TextSFXVolume" type="RichTextLabel" parent="MarginContainer/VBoxContainer/SoundSettings"]
 layout_mode = 2
 text = "Sound effect volume"
 fit_content = true
 
-[node name="SFX_slider" type="HSlider" parent="MainBox/SoundSettings"]
+[node name="SFX_slider" type="HSlider" parent="MarginContainer/VBoxContainer/SoundSettings"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/center_grabber = 1
 max_value = 1.0
 step = 0.001
+value = 0.001
+
+[node name="TextAmbientVolume" type="RichTextLabel" parent="MarginContainer/VBoxContainer/SoundSettings"]
+layout_mode = 2
+text = "Ambient volume (does nothing)"
+fit_content = true
+
+[node name="Ambient_slider" type="HSlider" parent="MarginContainer/VBoxContainer/SoundSettings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/center_grabber = 1
+max_value = 1.0
+step = 0.001
+
+[node name="CloseButton" type="Button" parent="MarginContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+text = "Close"
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_kttrl")
@@ -153,3 +122,5 @@ bus = &"Sound"
 [node name="Hover" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_ra0qo")
 bus = &"Sound"
+
+[connection signal="pressed" from="MarginContainer/CloseButton" to="." method="_on_close_button_pressed"]

@@ -694,35 +694,39 @@ func check_for_ledge(dir: float) -> bool:
 	if not space_state:
 		return false
 
+	# 1. Check if there is a wall in front to grab/vault
 	var ray_dir = Vector2(dir * ledge_forward_distance, 0)
-
-	var top_origin = global_position + Vector2(0, ledge_ray_top_offset)
-	var top_target = top_origin + ray_dir
-	var query_top = PhysicsRayQueryParameters2D.create(top_origin, top_target)
-	query_top.exclude = [get_rid()]
-	query_top.collision_mask = collision_mask
-	var hit_top = space_state.intersect_ray(query_top)
-
 	var bottom_origin = global_position + Vector2(0, ledge_ray_bottom_offset)
-	var bottom_target = bottom_origin + ray_dir
-	var query_bottom = PhysicsRayQueryParameters2D.create(bottom_origin, bottom_target)
+	var query_bottom = PhysicsRayQueryParameters2D.create(bottom_origin, bottom_origin + ray_dir)
 	query_bottom.exclude = [get_rid()]
 	query_bottom.collision_mask = collision_mask
 	var hit_bottom = space_state.intersect_ray(query_bottom)
 
-	if not hit_top.is_empty() or hit_bottom.is_empty():
+	if hit_bottom.is_empty() or is_ray_hit_hazard(hit_bottom):
 		return false
 
-	var hazard_check_origin = top_target
-	var hazard_check_target = hazard_check_origin + Vector2(0, abs(ledge_ray_top_offset - ledge_ray_bottom_offset) + 5.0)
-	
-	var query_hazard = PhysicsRayQueryParameters2D.create(hazard_check_origin, hazard_check_target)
-	query_hazard.exclude = [get_rid()]
-	query_hazard.collision_mask = collision_mask
-	var hit_hazard = space_state.intersect_ray(query_hazard)
+	# 2. Check head level: must be clear
+	var top_origin = global_position + Vector2(0, ledge_ray_top_offset)
+	var query_top = PhysicsRayQueryParameters2D.create(top_origin, top_origin + ray_dir)
+	query_top.exclude = [get_rid()]
+	query_top.collision_mask = collision_mask
+	var hit_top = space_state.intersect_ray(query_top)
 
-	if is_ray_hit_hazard(hit_bottom) or is_ray_hit_hazard(hit_hazard):
+	if not hit_top.is_empty():
 		return false
+
+	# 3. Check ledge surface for hazards across multiple points
+	var ledge_top_pos = hit_bottom.position + Vector2(0, -1.0)
+	for x_offset in [-8.0, 0.0, 8.0, dir * 14.0]:
+		var check_origin = ledge_top_pos + Vector2(x_offset, -2.0)
+		var check_target = check_origin + Vector2(0, 16.0)
+		var query_surface = PhysicsRayQueryParameters2D.create(check_origin, check_target)
+		query_surface.exclude = [get_rid()]
+		query_surface.collision_mask = collision_mask
+		var hit_surface = space_state.intersect_ray(query_surface)
+		
+		if not hit_surface.is_empty() and is_ray_hit_hazard(hit_surface):
+			return false
 
 	return true
 

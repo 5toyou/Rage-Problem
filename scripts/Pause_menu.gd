@@ -3,11 +3,11 @@ extends CanvasLayer
 @export_file("*.tscn") var main_menu_scene: String = "res://scenes/main_menu.tscn"
 
 # Main buttons container
-@onready var main_buttons: VBoxContainer = $VBoxContainer
-@onready var resume_button: Button = $VBoxContainer/Resume
-@onready var settings_button: Button = $VBoxContainer/Settings
-@onready var main_menu_button: Button = $VBoxContainer/Main_menu
-@onready var quit_button: Button = $VBoxContainer/Quit
+@onready var main_buttons: VBoxContainer = $Control/MarginContainer/VBoxContainer
+@onready var resume_button: Button = $Control/MarginContainer/VBoxContainer/Resume
+@onready var settings_button: Button = $Control/MarginContainer/VBoxContainer/Settings
+@onready var main_menu_button: Button = $Control/MarginContainer/VBoxContainer/Main_menu
+@onready var quit_button: Button = $Control/MarginContainer/VBoxContainer/Quit
 
 # Settings menu sub-scene
 @onready var settings_menu: Control = $Settings_menu
@@ -80,6 +80,10 @@ func toggle_menu() -> void:
 	# Project-wide particle freeze: Stop engine physics stepping while paused
 	Engine.time_scale = 0.0 if is_pausing else 1.0
 	
+	# Duck music volume when paused, restore when unpaused
+	if music_manager and music_manager.has_method("set_paused_volume"):
+		music_manager.set_paused_volume(is_pausing)
+	
 	if is_pausing:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		var center_pos = get_viewport().get_visible_rect().size / 2.0
@@ -137,11 +141,15 @@ func _on_settings_back() -> void:
 func _on_main_menu_pressed() -> void:
 	_play_click_sound()
 	get_tree().paused = false
+	Engine.time_scale = 1.0
 	_set_particles_paused(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	
-	if music_manager and music_manager.has_method("stop_immediately"):
-		music_manager.stop_immediately()
+	if music_manager:
+		if music_manager.has_method("play_menu_track"):
+			music_manager.play_menu_track()
+		elif music_manager.has_method("stop_immediately"):
+			music_manager.stop_immediately()
 		
 	get_tree().change_scene_to_file(main_menu_scene)
 

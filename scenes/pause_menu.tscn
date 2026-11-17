@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://cfs5e3l65wuea"]
+[gd_scene load_steps=6 format=3 uid="uid://cfs5e3l65wuea"]
 
 [ext_resource type="Script" path="res://scripts/pause_menu.gd" id="1_vtdp7"]
+[ext_resource type="Texture2D" uid="uid://c5nxrui75rd22" path="res://assets/textures/Background/pause_bg.png" id="2_1xhu2"]
 [ext_resource type="PackedScene" uid="uid://uoj4112ov4id" path="res://scenes/settings_menu.tscn" id="2_w6p70"]
 [ext_resource type="AudioStream" uid="uid://cky1dc48bpffn" path="res://assets/sounds/UI/UI_click.mp3" id="3_0txor"]
 [ext_resource type="AudioStream" uid="uid://b8mgeoywc1o6d" path="res://assets/sounds/UI/UI_hover.mp3" id="4_5c7ug"]
@@ -8,6 +9,10 @@
 [node name="Pause_menu" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_vtdp7")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_1xhu2")
+centered = false
 
 [node name="ColorRect" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -17,32 +22,44 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.243137)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Resume" type="Button" parent="VBoxContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+
+[node name="Resume" type="Button" parent="Control/MarginContainer/VBoxContainer"]
 layout_mode = 2
 text = "Resume"
 
-[node name="Settings" type="Button" parent="VBoxContainer"]
+[node name="Settings" type="Button" parent="Control/MarginContainer/VBoxContainer"]
 layout_mode = 2
 text = "Settings"
 
-[node name="Main_menu" type="Button" parent="VBoxContainer"]
+[node name="Main_menu" type="Button" parent="Control/MarginContainer/VBoxContainer"]
 layout_mode = 2
 text = "Main menu"
 
-[node name="Quit" type="Button" parent="VBoxContainer"]
+[node name="Quit" type="Button" parent="Control/MarginContainer/VBoxContainer"]
 layout_mode = 2
 text = "Quit"
 
@@ -89,9 +106,9 @@ bus = &"Sound"
 stream = ExtResource("4_5c7ug")
 bus = &"Sound"
 
-[connection signal="mouse_entered" from="VBoxContainer/Resume" to="." method="_on_resume_mouse_entered"]
-[connection signal="mouse_entered" from="VBoxContainer/Settings" to="." method="_on_settings_mouse_entered"]
-[connection signal="mouse_entered" from="VBoxContainer/Main_menu" to="." method="_on_main_menu_mouse_entered"]
-[connection signal="mouse_entered" from="VBoxContainer/Quit" to="." method="_on_quit_mouse_entered"]
+[connection signal="mouse_entered" from="Control/MarginContainer/VBoxContainer/Resume" to="." method="_on_resume_mouse_entered"]
+[connection signal="mouse_entered" from="Control/MarginContainer/VBoxContainer/Settings" to="." method="_on_settings_mouse_entered"]
+[connection signal="mouse_entered" from="Control/MarginContainer/VBoxContainer/Main_menu" to="." method="_on_main_menu_mouse_entered"]
+[connection signal="mouse_entered" from="Control/MarginContainer/VBoxContainer/Quit" to="." method="_on_quit_mouse_entered"]
 [connection signal="mouse_entered" from="check_popup/Quit_check/Yes" to="." method="_on_yes_mouse_entered"]
 [connection signal="mouse_entered" from="check_popup/Quit_check/No" to="." method="_on_no_mouse_entered"]

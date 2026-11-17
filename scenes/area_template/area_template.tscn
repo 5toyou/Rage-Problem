@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://cfs5e3l65wuea" path="res://scenes/pause_menu.tscn" id="4_0ldkr"]
 [ext_resource type="PackedScene" uid="uid://bl0oaf4cr1a4e" path="res://scenes/next_area.tscn" id="4_ecr21"]
 [ext_resource type="Texture2D" uid="uid://bshhj4ukiqf26" path="res://assets/textures/Tilemap/tilemap_1.png" id="4_mp61o"]
-[ext_resource type="Script" path="res://scripts/parallaxgd.gd" id="6_ppf6u"]
+[ext_resource type="Script" path="res://scripts/easy_bg_movement.gd" id="6_hqjjr"]
 [ext_resource type="PackedScene" uid="uid://b3jxgm8c4murv" path="res://scenes/note_ui.tscn" id="8_fhp1k"]
 
 [sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_1yfd5"]
@@ -719,7 +719,7 @@ centered = false
 [node name="ParallaxLayer2" type="ParallaxLayer" parent="ParallaxBackground"]
 z_index = -3
 motion_scale = Vector2(0.9, 1)
-script = ExtResource("6_ppf6u")
+script = ExtResource("6_hqjjr")
 
 [node name="Background_TileMap" type="TileMap" parent="ParallaxBackground/ParallaxLayer2"]
 tile_set = SubResource("TileSet_023oj")

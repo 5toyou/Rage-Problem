@@ -445,6 +445,7 @@ step_interval_walk = 0.5
 [node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(1.6, 1.6)
 process_callback = 0
+position_smoothing_speed = 1000.0
 
 [node name="snow_particles" type="CPUParticles2D" parent="Camera2D"]
 z_index = -5

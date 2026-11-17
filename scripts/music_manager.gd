@@ -10,6 +10,9 @@ extends AudioStreamPlayer
 @export var max_silence_delay: float = 25.0
 @export var target_volume_db: float = 0.0
 
+@export_group("Menu Track Settings")
+@export var menu_track_name: String = "Menu1" # Change this to match your main menu track's name or key
+
 var tracks: Dictionary = {}
 var current_track: String = ""
 var is_ambient_mode: bool = false
@@ -31,7 +34,7 @@ func _load_music_tracks() -> void:
 		if child is AudioStreamPlayer and child.stream:
 			tracks[child.name] = child.stream
 
-	# 2. Load from Inspector Array (Renamed 'stream' to 'music_stream' to fix shadowing warning)
+	# 2. Load from Inspector Array
 	for music_stream in music_files:
 		if music_stream:
 			tracks[music_stream.resource_path.get_file().get_basename()] = music_stream
@@ -52,9 +55,6 @@ func _load_music_tracks() -> void:
 				file_name = dir.get_next()
 
 ## Starts ambient mode.
-## - If music is ALREADY playing, it continues uninterrupted across area transitions.
-## - If no music is playing and start_with_delay is false, it starts a track immediately.
-## - Set start_with_delay = true if you want silence when first entering the game.
 func start_ambient_mode(playlist: Array = [], start_with_delay: bool = false) -> void:
 	is_ambient_mode = true
 	
@@ -66,15 +66,12 @@ func start_ambient_mode(playlist: Array = [], start_with_delay: bool = false) ->
 	if ambient_playlist.is_empty():
 		return
 
-	# 1. If an ambient track is ALREADY playing, let it continue seamlessly
 	if playing and current_track in ambient_playlist:
 		return
 
-	# 2. If a delay timer is active between ambient tracks, let it finish
 	if active_timer != null:
 		return
 
-	# 3. If transitioning from a Non-Ambient track (like Main Menu), switch immediately or with delay
 	if start_with_delay:
 		_schedule_next_ambient_track()
 	else:
@@ -118,6 +115,21 @@ func play_music(track_name: String, fade_duration: float = default_fade_duration
 		fade_tween = create_tween()
 		fade_tween.tween_property(self, "volume_db", target_volume_db, fade_duration)
 
+## Automatically plays the designated main menu track normally
+func play_menu_track() -> void:
+	stop_immediately()
+	play_music(menu_track_name)
+
+## Lowers volume when paused, restores it when unpaused (process_mode must be ALWAYS)
+func set_paused_volume(is_paused: bool) -> void:
+	if fade_tween and fade_tween.is_running():
+		fade_tween.kill()
+		
+	fade_tween = create_tween()
+	# Lowers volume by 10 dB when paused; change -10.0 if you want it quieter/louder
+	var des_volume = (target_volume_db - 10.0) if is_paused else target_volume_db
+	fade_tween.tween_property(self, "volume_db", des_volume, 0.5)
+
 ## Fades out and stops music
 func stop_music(fade_duration: float = default_fade_duration) -> void:
 	is_ambient_mode = false
@@ -136,7 +148,7 @@ func stop_music(fade_duration: float = default_fade_duration) -> void:
 	else:
 		current_track = ""
 
-## Instantly stops all music with zero delay (for Main Menu)
+## Instantly stops all music with zero delay
 func stop_immediately() -> void:
 	is_ambient_mode = false
 	_cancel_ambient_timer()

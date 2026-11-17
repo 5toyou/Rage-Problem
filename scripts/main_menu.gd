@@ -8,14 +8,15 @@ extends Control
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	music_manager.stop_immediately()
-	music_manager.play_music("Menu1")
+	if music_manager and music_manager.has_method("play_menu_track"):
+		music_manager.play_menu_track()
+			
 	center_container.show()
 	settings_menu.hide()
 	
 	if not GameManager.has_save():
 		if continue_button:
-			continue_button.disabled = true
+			continue_button.modulate = Color(1, 1, 1, 0.4)
 
 func _unhandled_input(event):
 	if event.is_action_pressed("escape"):

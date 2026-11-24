@@ -489,9 +489,9 @@ func _physics_process(delta: float) -> void:
 		pass 
 	elif is_climb_mode:
 		if chainsaw and chainsaw.has_method("play"):
-			if "sprite_frames" in chainsaw and chainsaw.sprite_frames and chainsaw.sprite_frames.has_animation("chainteeth_idle"):
-				if not chainsaw.call("is_playing") or chainsaw.get("animation") != "chainteeth_idle":
-					chainsaw.call("play", "chainteeth_idle")
+			if "sprite_frames" in chainsaw and chainsaw.sprite_frames and chainsaw.sprite_frames.has_animation("working_chainsaw_loop"):
+				if not chainsaw.call("is_playing") or chainsaw.get("animation") != "working_chainsaw_loop":
+					chainsaw.call("play", "working_chainsaw_loop")
 					
 		if is_climbing:
 			if anim_player and anim_player.has_animation("chainsaw_slide"):

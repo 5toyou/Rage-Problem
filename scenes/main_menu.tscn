@@ -227,6 +227,8 @@ texture = ExtResource("2_8d63d")
 5:8/size_in_atlas = Vector2i(2, 1)
 5:8/0 = 0
 2:14/0 = 0
+0:4/size_in_atlas = Vector2i(1, 2)
+0:4/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_i3bf8"]
 sources/0 = SubResource("TileSetAtlasSource_ny7md")
@@ -336,6 +338,17 @@ scale = Vector2(3, 3)
 tile_set = SubResource("TileSet_i3bf8")
 format = 2
 layer_0/tile_data = PackedInt32Array(-65524, 327680, 7, 12, 327680, 7, 65548, 327680, 7, 131084, 327680, 7, 196620, 327680, 7, 262156, 327680, 7, 327692, 327680, 7, 393228, 327680, 7, 458764, 327680, 7, 524300, 327680, 7, -65476, 327680, 7, 60, 327680, 7, 65596, 327680, 7, 131132, 327680, 7, 196668, 327680, 7, 262204, 327680, 7, 327740, 327680, 7, 393276, 327680, 7, 458812, 327680, 7, 524348, 327680, 7)
+
+[node name="ParallaxLayer4" type="ParallaxLayer" parent="BackgroundLayer"]
+motion_mirroring = Vector2(10000, 0)
+script = ExtResource("5_1m01u")
+scroll_speed = Vector2(350, 0)
+
+[node name="TileMap3" type="TileMap" parent="BackgroundLayer/ParallaxLayer4"]
+scale = Vector2(5, 5)
+tile_set = SubResource("TileSet_i3bf8")
+format = 2
+layer_0/tile_data = PackedInt32Array(93, 0, 4)
 
 [connection signal="mouse_entered" from="CenterContainer/VBoxContainer/Continue" to="." method="_on_continue_mouse_entered"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/Continue" to="." method="_on_continue_pressed"]
